@@ -11,22 +11,21 @@
   "type": "footer",
   "name": "t:names.footer",
   "sections": {
-    "footer_WnX4aJ": {
+    "footer_m9NzUG": {
       "type": "footer",
       "blocks": {
-        "group_EJMKU9": {
+        "group_H6VpwJ": {
           "type": "group",
-          "name": "t:names.menu",
           "settings": {
-            "content_direction": "row",
+            "content_direction": "column",
             "vertical_on_mobile": true,
             "horizontal_alignment": "flex-start",
-            "vertical_alignment": "flex-start",
+            "vertical_alignment": "center",
             "align_baseline": false,
             "horizontal_alignment_flex_direction_column": "flex-start",
             "vertical_alignment_flex_direction_column": "center",
-            "gap": 12,
-            "width": "custom",
+            "gap": 6,
+            "width": "fill",
             "custom_width": 100,
             "width_mobile": "fill",
             "custom_width_mobile": 100,
@@ -50,18 +49,23 @@
             "padding-inline-end": 0
           },
           "blocks": {
-            "menu_k94JXn": {
-              "type": "menu",
-              "name": "t:names.menu",
+            "text_LWt8Pz": {
+              "type": "text",
               "settings": {
-                "menu": "footer",
-                "heading": "Shop",
-                "menu_spacing": 4,
-                "show_as_accordion": false,
-                "accordion_icon": "caret",
-                "accordion_dividers": false,
-                "heading_preset": "h4",
-                "link_preset": "paragraph",
+                "text": "<h2>Join our email list</h2>",
+                "width": "100%",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "h4",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
@@ -69,37 +73,23 @@
               },
               "blocks": {}
             },
-            "menu_CY8HUp": {
-              "type": "menu",
-              "name": "t:names.menu",
+            "text_f9CFLH": {
+              "type": "text",
               "settings": {
-                "menu": "",
-                "heading": "Ask",
-                "menu_spacing": 4,
-                "show_as_accordion": false,
-                "accordion_icon": "caret",
-                "accordion_dividers": false,
-                "heading_preset": "h4",
-                "link_preset": "paragraph",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "menu_n8zrAw": {
-              "type": "menu",
-              "name": "t:names.menu",
-              "settings": {
-                "menu": "",
-                "heading": "Connect",
-                "menu_spacing": 4,
-                "show_as_accordion": false,
-                "accordion_icon": "caret",
-                "accordion_dividers": false,
-                "heading_preset": "h4",
-                "link_preset": "paragraph",
+                "text": "<p>Get exclusive deals and early access to new products.</p>",
+                "width": "100%",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "rte",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
@@ -109,31 +99,28 @@
             }
           },
           "block_order": [
-            "menu_k94JXn",
-            "menu_CY8HUp",
-            "menu_n8zrAw"
+            "text_LWt8Pz",
+            "text_f9CFLH"
           ]
         },
-        "email_signup_t3aAfi": {
+        "email_signup_crihX7": {
           "type": "email-signup",
-          "name": "t:names.email_signup",
           "settings": {
             "width": "fill",
-            "custom_width": 70,
-            "heading": "We send tasty emails",
-            "heading_preset": "h4",
-            "border_style": "underline",
+            "custom_width": 100,
+            "heading_preset": "h3",
+            "border_style": "all",
             "input_style": "custom",
             "border_width": 1,
             "border_radius": 100,
             "input_background_color": "{{ settings.color_palette.background }}",
-            "input_text_color": "{{ settings.color_palette.foreground }}",
-            "input_border_color": "{{ settings.color_palette.foreground }}",
+            "input_text_color": "{{ settings.color_palette.color1 }}",
+            "input_border_color": "{{ settings.color_palette.color2 }}",
             "input_type_preset": "paragraph",
             "style_class": "button-unstyled",
             "display_type": "arrow",
-            "label": "Sign Up",
-            "integrated_button": false,
+            "label": "Sign up",
+            "integrated_button": true,
             "button_type_preset": "paragraph",
             "padding-block-start": 0,
             "padding-block-end": 0,
@@ -144,22 +131,22 @@
         }
       },
       "block_order": [
-        "group_EJMKU9",
-        "email_signup_t3aAfi"
+        "group_H6VpwJ",
+        "email_signup_crihX7"
       ],
       "name": "t:names.footer",
       "settings": {
         "section_width": "page-width",
-        "gap": 12,
-        "background_color": "{{ settings.color_palette.color3 }}",
-        "padding-block-start": 36,
-        "padding-block-end": 36
+        "gap": 20,
+        "background_color": "{{ settings.color_palette.background }}",
+        "padding-block-start": 30,
+        "padding-block-end": 30
       }
     },
-    "utilities": {
+    "footer_utilities_jLGE8U": {
       "type": "footer-utilities",
       "blocks": {
-        "copyright": {
+        "footer_copyright_jweRK8": {
           "type": "footer-copyright",
           "settings": {
             "show_powered_by": true,
@@ -168,45 +155,45 @@
           },
           "blocks": {}
         },
-        "footer_policy_list_i3GaPF": {
+        "footer_policy_list_VCdnpa": {
           "type": "footer-policy-list",
-          "name": "t:names.policy_list",
           "settings": {
             "font_size": "0.75rem",
             "case": "none"
           },
           "blocks": {}
         },
-        "social_links_Nyht3m": {
+        "social_links_Ew63Kq": {
           "type": "social-links",
-          "name": "t:names.social_media_links",
           "settings": {
-            "facebook_url": "https://facebook.com",
-            "instagram_url": "https://instagram.com",
-            "youtube_url": "https://youtube.com",
+            "facebook_url": "https://www.facebook.com/",
+            "instagram_url": "https://www.instagram.com/",
+            "youtube_url": "https://www.youtube.com/",
             "tiktok_url": "https://www.tiktok.com/",
-            "twitter_url": "https://x.com"
+            "twitter_url": "https://x.com/"
           },
           "blocks": {}
         }
       },
       "block_order": [
-        "copyright",
-        "footer_policy_list_i3GaPF",
-        "social_links_Nyht3m"
+        "footer_copyright_jweRK8",
+        "footer_policy_list_VCdnpa",
+        "social_links_Ew63Kq"
       ],
+      "name": "t:names.utilities",
       "settings": {
         "section_width": "page-width",
         "gap": 24,
-        "divider_thickness": 0,
-        "background_color": "{{ settings.color_palette.color3 }}",
+        "divider_thickness": 1,
+        "divider_color": "{{ settings.color_palette.color2 }}",
+        "background_color": "{{ settings.color_palette.background }}",
         "padding-block-start": 20,
-        "padding-block-end": 20
+        "padding-block-end": 48
       }
     }
   },
   "order": [
-    "footer_WnX4aJ",
-    "utilities"
+    "footer_m9NzUG",
+    "footer_utilities_jLGE8U"
   ]
 }

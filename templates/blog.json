@@ -47,7 +47,7 @@
               "name": "t:names.title",
               "static": true,
               "settings": {
-                "type_preset": "h3",
+                "type_preset": "h4",
                 "font": "var(--font-body--family)",
                 "line_height": "normal",
                 "letter_spacing": "normal",
@@ -68,7 +68,7 @@
               "name": "t:names.details",
               "static": true,
               "settings": {
-                "show_date": false,
+                "show_date": true,
                 "show_author": false,
                 "alignment": "left",
                 "show_alignment": false,
@@ -81,11 +81,11 @@
               "type": "_blog-post-image",
               "static": true,
               "settings": {
-                "height": "medium",
+                "height": "large",
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
-                "border_radius": 0
+                "border_radius": 4
               },
               "blocks": {}
             }
