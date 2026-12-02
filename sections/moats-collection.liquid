@@ -105,7 +105,7 @@
           <div class="moats-featured__grid moats-collection__grid" data-collection-grid>
             {%- for item in source.products -%}
               {%- assign card_id = 'col-' | append: item.id -%}
-              {% render 'moats-featured-card', product: item, section_id: section.id, card_id: card_id %}
+              {% render 'moats-product-card', product: item, section_id: section.id, card_id: card_id %}
             {%- endfor -%}
           </div>
         </moats-featured-products>

@@ -109,6 +109,8 @@
     "variant_button_border_width": 1,
     "variant_button_radius": 0,
     "variant_button_width": "equal-width-buttons",
+    "moats_card_image_background": "#FFFFFF",
+    "moats_card_hover_image": false,
     "moats_free_delivery_threshold": 0,
     "content_for_index": [],
     "color_palette": {

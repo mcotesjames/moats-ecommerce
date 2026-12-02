@@ -2119,6 +2119,29 @@
     ]
   },
   {
+    "name": "MOATS product cards",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Cards use the image metafields custom.card_image and custom.card_hover_image when set (on a variant first, then the product). Product pages keep the normal product photos."
+      },
+      {
+        "type": "color",
+        "id": "moats_card_image_background",
+        "label": "Cut-out image background",
+        "default": "#181818",
+        "info": "Shown behind card images that come from the card image metafields."
+      },
+      {
+        "type": "checkbox",
+        "id": "moats_card_hover_image",
+        "label": "Show hover image",
+        "default": true,
+        "info": "Swaps to the custom.card_hover_image metafield when a shopper hovers over a card."
+      }
+    ]
+  },
+  {
     "name": "MOATS cart drawer",
     "settings": [
       {

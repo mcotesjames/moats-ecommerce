@@ -67,7 +67,7 @@
         {%- unless item.available -%}{%- continue -%}{%- endunless -%}
         {%- assign shown = shown | plus: 1 -%}
         {%- assign card_id = 'rec-' | append: item.id -%}
-        {% render 'moats-featured-card', product: item, section_id: section.id, card_id: card_id %}
+        {% render 'moats-product-card', product: item, section_id: section.id, card_id: card_id %}
       {%- endfor -%}
     {%- endcapture -%}
 

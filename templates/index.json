@@ -36,32 +36,32 @@
         "featured_1": {
           "type": "product",
           "settings": {
-            "product": "men-s-long-sleeve-shirt",
-            "subtitle": "Hoodie",
+            "product": "unisex-garment-dyed-heavyweight-t-shirt",
+            "subtitle": "",
             "badge": ""
           }
         },
         "featured_2": {
           "type": "product",
           "settings": {
-            "product": "unisex-classic-tee",
-            "subtitle": "T-shirt",
+            "product": "unisex-oversized-hoodie",
+            "subtitle": "",
             "badge": ""
           }
         },
         "featured_3": {
           "type": "product",
           "settings": {
-            "product": "unisex-organic-ribbed-neck-t-shirt",
-            "subtitle": "T-shirt",
+            "product": "dad-hat",
+            "subtitle": "",
             "badge": ""
           }
         },
         "featured_4": {
           "type": "product",
           "settings": {
-            "product": "unisex-oversized-hoodie-1",
-            "subtitle": "Hoodie",
+            "product": "tote-bag",
+            "subtitle": "",
             "badge": ""
           }
         }
@@ -97,32 +97,24 @@
             "title": "Hoodies"
           }
         },
-        "category_hoodies": {
-          "type": "category",
-          "settings": {
-            "collection": "",
-            "title": "Hoodie"
-          }
-        },
         "category_hats": {
           "type": "category",
           "settings": {
-            "collection": "",
-            "title": "Hat"
+            "collection": "hats",
+            "title": "Hats"
           }
         },
         "category_pens": {
           "type": "category",
           "settings": {
-            "collection": "",
-            "title": "Pen"
+            "collection": "bags",
+            "title": "Bags"
           }
         }
       },
       "block_order": [
         "category_tees",
         "category_mugs",
-        "category_hoodies",
         "category_hats",
         "category_pens"
       ],

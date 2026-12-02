@@ -1,5 +1,6 @@
 {% doc %}
-  Paper card content inside Horizon's existing product-card wrapper.
+  The MOATS product card, used by every product grid (home, collections, recommendations, search and
+  Horizon's product-card block). Content sits inside Horizon's product-card wrapper.
   Badges: Sold out, the block badge, Sale, then New for products tagged "new".
   @param {product} product
   @param {block} block
@@ -9,7 +10,7 @@
 {% liquid
   assign variant = product.selected_or_first_available_variant
   assign card_key = card_id | default: block.id
-  assign form_id = 'MoatsFeatured-' | append: section_id | append: '-' | append: card_key
+  assign form_id = 'MoatsCard-' | append: section_id | append: '-' | append: card_key
   assign advanced_product = false
   if product.selling_plan_groups.size > 0 or product.requires_selling_plan or product.variants_count > 250 or variant.quantity_rule.min > 1 or variant.quantity_rule.increment > 1 or product.gift_card?
     assign advanced_product = true
@@ -66,22 +67,43 @@
     assign quick_add = false
   endif
 %}
+{%- liquid
+  # Card image: a cut-out PNG from the card image metafields (the variant's first, then the product's), shown on
+  # the theme's cut-out background with an optional hover image (Theme settings → MOATS product cards can turn
+  # hover images off). Without a cut-out, the normal product photo is used.
+  assign card_image = variant.metafields.custom.card_image.value | default: product.metafields.custom.card_image.value
+  assign card_hover = nil
+  assign is_cutout = false
+  if card_image
+    assign is_cutout = true
+    if settings.moats_card_hover_image
+      assign card_hover = variant.metafields.custom.card_hover_image.value | default: product.metafields.custom.card_hover_image.value
+    endif
+  else
+    assign card_image = product.featured_image
+  endif
+  assign image_sizes = '(min-width: 1440px) 312px, (min-width: 750px) calc((100vw - 192px) / 4), calc((100vw - 52px) / 2)'
+-%}
 {% capture children %}
-  <div class="moats-featured__media">
-    <a class="moats-featured__image-link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
-    {% if product.featured_image %}
-      {{ product.featured_image | image_url: width: 1000 | image_tag: widths: '180, 360, 540, 720, 1000', sizes: '(min-width: 1440px) 312px, (min-width: 750px) calc((100vw - 192px) / 4), calc((100vw - 52px) / 2)', loading: 'lazy', class: 'moats-featured__image' }}
+<div class="moats-card" style="--moats-card-cutout-bg: {{ settings.moats_card_image_background | default: '#181818' }};">
+  <div class="moats-card__media">
+    <a class="moats-card__image-link{% if is_cutout %} moats-card__image-link--cutout{% endif %}" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+    {% if card_image %}
+      {{ card_image | image_url: width: 1000 | image_tag: widths: '180, 360, 540, 720, 1000', sizes: image_sizes, loading: 'lazy', class: 'moats-card__image', alt: product.title }}
+      {% if card_hover %}
+        {{ card_hover | image_url: width: 1000 | image_tag: widths: '180, 360, 540, 720, 1000', sizes: image_sizes, loading: 'lazy', class: 'moats-card__image moats-card__image--hover', alt: '' }}
+      {% endif %}
     {% else %}
-      {{ 'product-1' | placeholder_svg_tag: 'moats-featured__image' }}
+      {{ 'product-1' | placeholder_svg_tag: 'moats-card__image' }}
     {% endif %}
-    {% if badge != blank %}<span class="moats-featured__badge">{{ badge | escape }}</span>{% endif %}
+    {% if badge != blank %}<span class="moats-card__badge">{{ badge | escape }}</span>{% endif %}
   </a>
   {% if show_swatches %}
     {%- assign current_colour = variant.options[colour_index] -%}
-    <moats-card-swatches class="moats-featured__swatches" role="group" aria-label="{{ colour_option.name | escape }}: {{ colour_option.values.size }} options">
+    <moats-card-swatches class="moats-card__swatches" role="group" aria-label="{{ colour_option.name | escape }}: {{ colour_option.values.size }} options">
       {% for value in colour_option.values %}
         {% if forloop.index > 5 %}
-          <a class="moats-featured__swatch-more" href="{{ product.url }}" aria-label="{{ forloop.length | minus: 5 }} more {{ colour_option.name | downcase | escape }} options">+ {{ forloop.length | minus: 5 }}</a>
+          <a class="moats-card__swatch-more" href="{{ product.url }}" aria-label="{{ forloop.length | minus: 5 }} more {{ colour_option.name | downcase | escape }} options">+ {{ forloop.length | minus: 5 }}</a>
           {% break %}
         {% endif %}
         {%- liquid
@@ -97,18 +119,17 @@
               endif
             endif
           endfor
-          assign colour_image = colour_variant.featured_image | default: product.featured_image
-          assign srcset = ''
+          # Same order as the main image: the colour's cut-out, the product's cut-out, then the colour's photo.
+          assign colour_image = colour_variant.metafields.custom.card_image.value | default: product.metafields.custom.card_image.value
+          assign colour_hover = nil
+          assign colour_cutout = false
           if colour_image
-            assign widths = '180,360,540,720,1000' | split: ','
-            for w in widths
-              assign image_width = w | plus: 0
-              assign image_src = colour_image | image_url: width: image_width
-              assign srcset = srcset | append: image_src | append: ' ' | append: w | append: 'w'
-              unless forloop.last
-                assign srcset = srcset | append: ', '
-              endunless
-            endfor
+            assign colour_cutout = true
+            if settings.moats_card_hover_image
+              assign colour_hover = colour_variant.metafields.custom.card_hover_image.value | default: product.metafields.custom.card_hover_image.value
+            endif
+          else
+            assign colour_image = colour_variant.featured_image | default: product.featured_image
           endif
           assign swatch_style = ''
           if value.swatch.image
@@ -120,40 +141,43 @@
         -%}
         <button
           type="button"
-          class="moats-featured__swatch"
+          class="moats-card__swatch"
           aria-label="{{ value | escape }}"
           title="{{ value | escape }}"
           aria-pressed="{% if value_name == current_colour %}true{% else %}false{% endif %}"
           data-variant-id="{{ colour_variant.id }}"
-          {% if colour_image %}data-src="{{ colour_image | image_url: width: 1000 }}" data-srcset="{{ srcset }}"{% endif %}
+          {% if colour_image %}data-src="{{ colour_image | image_url: width: 1000 }}" data-srcset="{% render 'moats-image-srcset', image: colour_image %}"{% endif %}
+          {% if colour_cutout %}data-cutout{% endif %}
+          {% if colour_hover %}data-hover-src="{{ colour_hover | image_url: width: 1000 }}" data-hover-srcset="{% render 'moats-image-srcset', image: colour_hover %}"{% endif %}
           {% unless colour_variant.available %}data-unavailable{% endunless %}
-        ><span class="moats-featured__swatch-chip" style="{{ swatch_style }}"></span></button>
+        ><span class="moats-card__swatch-chip" style="{{ swatch_style }}"></span></button>
       {% endfor %}
     </moats-card-swatches>
   {% endif %}
   </div>
-  <div class="moats-featured__details">
+  <div class="moats-card__details">
     <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
-    <div class="moats-featured__price" data-featured-price>{% render 'price', product_resource: product %}</div>
-    {% if subtitle != blank %}<p class="moats-featured__subtitle">{{ subtitle | escape }}</p>{% endif %}
+    <div class="moats-card__price" data-featured-price>{% render 'price', product_resource: product %}</div>
+    {% if subtitle != blank %}<p class="moats-card__subtitle">{{ subtitle | escape }}</p>{% endif %}
   </div>
   {%- comment -%} Products with options have no button; the card links to the product page with the chosen colour. {%- endcomment -%}
   {% if quick_add %}
-    <moats-featured-card data-moats-quick-add data-add-label="{{ 'actions.add_to_cart' | t }}" data-added-label="{{ 'actions.added' | t }}" data-loading-label="Adding…" data-error-label="Could not add this item. Please try again.">
+    <moats-card-quick-add data-moats-quick-add data-add-label="{{ 'actions.add_to_cart' | t }}" data-added-label="{{ 'actions.added' | t }}" data-loading-label="Adding…" data-error-label="Could not add this item. Please try again.">
       <product-form-component id="{{ form_id }}-component" data-section-id="{{ section_id }}" data-product-id="{{ product.id }}" data-quantity-default="1">
         <span class="visually-hidden" ref="liveRegion" role="status" aria-live="polite"></span>
         {% form 'product', product, id: form_id %}
           <input type="hidden" name="id" ref="variantId" value="{{ variant.id }}">
           <input type="hidden" name="quantity" value="1">
-          <button class="moats-featured__add" type="submit" name="add" data-featured-add aria-label="{{ 'actions.add_to_cart' | t }}: {{ product.title | escape }}"{% unless product.available %} disabled{% endunless %}>
+          <button class="moats-card__add" type="submit" name="add" data-featured-add aria-label="{{ 'actions.add_to_cart' | t }}: {{ product.title | escape }}"{% unless product.available %} disabled{% endunless %}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 20.5H4L5 8.5H19L19.375 13M9 11V7a3 3 0 0 1 6 0v4M19 15.75V21.25M16.25 18.5H21.75" stroke="currentColor" stroke-width="1.5"/></svg>
             <span data-featured-label>{% if product.available %}{{ 'actions.add_to_cart' | t }}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}</span>
           </button>
         {% endform %}
       </product-form-component>
-      <p class="moats-featured__error" role="alert" data-featured-error hidden></p>
+      <p class="moats-card__error" role="alert" data-featured-error hidden></p>
       <span class="visually-hidden" data-featured-status role="status"></span>
-    </moats-featured-card>
+    </moats-card-quick-add>
   {% endif %}
+</div>
 {% endcapture %}
 {% render 'product-card', product: product, block: block, children: children, product_card_gap: 16, product_view_context: 'collection' %}

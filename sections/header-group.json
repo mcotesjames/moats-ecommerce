@@ -43,38 +43,8 @@
     },
     "header_section": {
       "type": "moats-header",
-      "blocks": {
-        "shop": {
-          "type": "link",
-          "settings": {
-            "title": "Shop",
-            "url": "/collections/all",
-            "show_shop_menu": true
-          }
-        },
-        "watch": {
-          "type": "link",
-          "settings": {
-            "title": "Watch the show",
-            "url": "https://www.youtube.com/@GeorgeGallowayOfficial",
-            "show_shop_menu": false
-          }
-        },
-        "contact": {
-          "type": "link",
-          "settings": {
-            "title": "Contact",
-            "url": "/pages/contact",
-            "show_shop_menu": false
-          }
-        }
-      },
-      "block_order": [
-        "shop",
-        "watch",
-        "contact"
-      ],
       "settings": {
+        "main_menu": "main-menu",
         "sticky": true,
         "announcement": "The store is open.",
         "announcement_mobile": "",
