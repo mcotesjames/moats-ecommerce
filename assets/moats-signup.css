@@ -7,11 +7,11 @@
   --moats-signup-border: rgb(var(--color-foreground-rgb) / 14%);
   --moats-signup-border-strong: rgb(var(--color-foreground-rgb) / 28%);
   --moats-signup-gutter: 72px;
+  --moats-signup-surface: #181818;
 
   display: block;
   padding: 96px var(--moats-signup-gutter);
-  border-top: 1px solid var(--moats-signup-border);
-  background: var(--color-background);
+  background: var(--moats-signup-surface);
   color: var(--color-foreground);
   font-family: var(--font-body--family);
   font-synthesis: none;
@@ -44,7 +44,7 @@
 /* Built-in form */
 .moats-signup__form { margin: 0; }
 .moats-signup__fields { display: flex; gap: 12px; }
-.moats-signup__input,
+.moats-signup .moats-signup__input,
 .moats-signup__klaviyo input:is([type="email"], [type="text"], [type="tel"]) {
   flex: 1;
   min-width: 0;
