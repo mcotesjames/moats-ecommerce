@@ -36,7 +36,7 @@
         "featured_1": {
           "type": "product",
           "settings": {
-            "product": "unisex-oversized-hoodie",
+            "product": "men-s-long-sleeve-shirt",
             "subtitle": "Hoodie",
             "badge": ""
           }
@@ -136,7 +136,6 @@
     },
     "moats_why_it_matters": {
       "type": "moats-why-it-matters",
-      "name": "Why it matters",
       "blocks": {
         "point_funds": {
           "type": "point",
@@ -165,6 +164,7 @@
         "point_last",
         "point_word"
       ],
+      "name": "Why it matters",
       "settings": {
         "label": "Why it matters",
         "statement": "Every order helps keep the show <em>on air</em> and answerable to nobody but its audience."
@@ -189,7 +189,6 @@
     },
     "moats_winners": {
       "type": "moats-winners",
-      "name": "Recent winners",
       "blocks": {
         "winner_nov": {
           "type": "winner",
@@ -221,6 +220,7 @@
         "winner_oct",
         "winner_sep"
       ],
+      "name": "Recent winners",
       "settings": {
         "heading": "Recent winners",
         "note": "One winner every show",

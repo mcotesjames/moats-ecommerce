@@ -1,0 +1,155 @@
+{%- comment -%}
+  MOATS collection page (Paper "Collection page"): header, category chips linking to collections,
+  native Shopify sorting, product grid of MOATS cards and a "Load more" button that falls back to
+  a plain next-page link without JavaScript.
+{%- endcomment -%}
+{{ 'moats-featured-products.css' | asset_url | stylesheet_tag }}
+{{ 'moats-collection.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'moats-featured-products.js' | asset_url }}" type="module"></script>
+<script src="{{ 'moats-collection.js' | asset_url }}" type="module"></script>
+
+{%- liquid
+  # On a collection page this is that collection; on the /collections list page it is "All products",
+  # so /collections shows the same Shop all page.
+  assign source = collection | default: collections.all
+
+  assign is_all = false
+  if source.handle == 'all'
+    assign is_all = true
+  endif
+
+  assign title = source.title
+  assign description = source.description
+  if is_all
+    assign title = section.settings.all_title | default: source.title
+    if description == blank
+      assign description = section.settings.all_description
+    endif
+  endif
+
+  assign current_sort = source.sort_by | default: source.default_sort_by
+-%}
+
+<moats-collection class="moats-collection" data-section-id="{{ section.id }}">
+  <div class="moats-collection__inner">
+    <nav class="moats-collection__breadcrumb" aria-label="Breadcrumb">
+      <ol role="list">
+        <li><a href="{{ routes.root_url }}">Home</a></li>
+        <li><span aria-current="page">{{ title | escape }}</span></li>
+      </ol>
+    </nav>
+
+    <div class="moats-collection__header">
+      <div class="moats-collection__heading">
+        {% if section.settings.eyebrow != blank %}<p class="moats-collection__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+        <div class="moats-collection__title-row">
+          <h1 class="moats-collection__title">{{ title | escape }}</h1>
+          <p class="moats-collection__count">{{ source.products_count }} {% if source.products_count == 1 %}product{% else %}products{% endif %}</p>
+        </div>
+      </div>
+      {% if description != blank %}<div class="moats-collection__description">{{ description }}</div>{% endif %}
+    </div>
+  </div>
+
+  {%- paginate source.products by section.settings.per_page -%}
+  {%- assign showing = paginate.current_offset | plus: source.products.size -%}
+  <div class="moats-collection__toolbar">
+    <div class="moats-collection__toolbar-inner">
+      <nav class="moats-collection__chips" aria-label="Categories">
+        <ul role="list">
+          <li>
+            <a class="moats-collection__chip" href="{{ routes.all_products_collection_url }}"{% if is_all %} aria-current="page"{% endif %}>
+              <span>{{ section.settings.all_label | escape }}</span>
+              <span class="moats-collection__chip-count">{{ collections.all.all_products_count }}</span>
+            </a>
+          </li>
+          {%- for block in section.blocks -%}
+            {%- assign chip = block.settings.collection -%}
+            {%- if chip == blank or chip.all_products_count == 0 -%}{%- continue -%}{%- endif -%}
+            <li {{ block.shopify_attributes }}>
+              <a class="moats-collection__chip" href="{{ chip.url }}"{% if chip.handle == source.handle %} aria-current="page"{% endif %}>
+                <span>{{ block.settings.title | default: chip.title | escape }}</span>
+                <span class="moats-collection__chip-count">{{ chip.all_products_count }}</span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+
+      <p class="moats-collection__showing moats-collection__showing--top">Showing {{ showing }} of {{ paginate.items }}</p>
+
+      {%- if source.sort_options.size > 1 -%}
+        <form class="moats-collection__sort" method="get" action="{{ source.url }}" data-collection-sort>
+          <label for="SortBy-{{ section.id }}">
+            <span class="moats-collection__sort-label">Sort by</span>
+            <span class="moats-collection__sort-label--short" aria-hidden="true">Sort:</span>
+          </label>
+          <div class="moats-collection__select">
+            <select id="SortBy-{{ section.id }}" name="sort_by">
+              {%- for option in source.sort_options -%}
+                <option value="{{ option.value | escape }}"{% if option.value == current_sort %} selected{% endif %}>{{ option.name | escape }}</option>
+              {%- endfor -%}
+            </select>
+            <svg width="12" height="8" viewBox="0 0 12 8" fill="none" aria-hidden="true"><path d="M1 1.5l5 5 5-5" stroke="currentColor" stroke-width="1.5"/></svg>
+          </div>
+          <noscript><button type="submit">Sort</button></noscript>
+        </form>
+      {%- endif -%}
+    </div>
+  </div>
+
+    <div class="moats-collection__inner">
+
+      {%- if source.products.size > 0 -%}
+        <moats-featured-products class="moats-featured moats-collection__products">
+          <div class="moats-featured__grid moats-collection__grid" data-collection-grid>
+            {%- for item in source.products -%}
+              {%- assign card_id = 'col-' | append: item.id -%}
+              {% render 'moats-featured-card', product: item, section_id: section.id, card_id: card_id %}
+            {%- endfor -%}
+          </div>
+        </moats-featured-products>
+
+        {%- if paginate.next -%}
+          <div class="moats-collection__more" data-collection-more>
+            <p class="moats-collection__showing" role="status" data-collection-showing>Showing {{ showing }} of {{ paginate.items }}</p>
+            <a class="moats-collection__more-button" href="{{ paginate.next.url }}" data-collection-next data-loading-label="Loading…" data-error-label="Could not load more products. Try again.">{{ section.settings.load_more_label | escape }}</a>
+          </div>
+        {%- endif -%}
+      {%- else -%}
+        <div class="moats-collection__empty">
+          <p>{{ section.settings.empty_text | escape }}</p>
+          {% unless is_all %}<a class="moats-collection__more-button" href="{{ routes.all_products_collection_url }}">{{ section.settings.all_title | default: 'Shop all' | escape }}</a>{% endunless %}
+        </div>
+      {%- endif -%}
+    </div>
+  {%- endpaginate -%}
+</moats-collection>
+
+{% schema %}
+{
+  "name": "MOATS collection",
+  "class": "moats-collection-section",
+  "enabled_on": { "templates": ["collection", "list-collections"] },
+  "max_blocks": 12,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Label above title", "default": "The first collection", "info": "Shown on every collection. Leave empty to hide." },
+    { "type": "text", "id": "all_title", "label": "All products title", "default": "Shop all", "info": "Replaces Shopify's \"Products\" title on the all products page." },
+    { "type": "richtext", "id": "all_description", "label": "All products introduction", "default": "<p>Pieces from The Mother of All Talkshows. Every purchase is an entry into this month's prize draw.</p>", "info": "Other collections use their own description." },
+    { "type": "header", "content": "Categories" },
+    { "type": "text", "id": "all_label", "label": "All products chip", "default": "All" },
+    { "type": "paragraph", "content": "Add a Category block for each collection chip. Empty collections are hidden." },
+    { "type": "header", "content": "Products" },
+    { "type": "range", "id": "per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 24 },
+    { "type": "text", "id": "load_more_label", "label": "Load more label", "default": "Load more" },
+    { "type": "text", "id": "empty_text", "label": "Empty collection message", "default": "Nothing here yet. New pieces are on the way." }
+  ],
+  "blocks": [{
+    "type": "category", "name": "Category", "settings": [
+      { "type": "collection", "id": "collection", "label": "Collection" },
+      { "type": "text", "id": "title", "label": "Chip label", "info": "Uses the collection title when empty." }
+    ]
+  }],
+  "presets": [{ "name": "MOATS collection" }]
+}
+{% endschema %}

@@ -2135,8 +2135,8 @@
         "type": "number",
         "id": "moats_free_delivery_threshold",
         "label": "Free delivery threshold (£)",
-        "default": 40,
-        "info": "Set to 0 to hide the progress bar. Match it to your shipping rates in Settings → Shipping and delivery."
+        "default": 0,
+        "info": "0 turns free delivery messaging off on the cart drawer and cart page. When you offer it, match this to your shipping rates in Settings → Shipping and delivery."
       },
       {
         "type": "text",

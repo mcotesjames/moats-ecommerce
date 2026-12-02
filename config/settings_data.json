@@ -1,9 +1,17 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "current": {
     "logo_height": 36,
     "logo_height_mobile": 28,
-    "page_background_color": "{{ settings.color_palette.background }}",
-    "page_width": "narrow",
+    "favicon": "shopify://shop_images/LogoIcon_1.png",
     "page_text_color": "{{ settings.color_palette.foreground }}",
     "type_body_font": "dm_sans_n4",
     "type_subheading_font": "dm_sans_n5",
@@ -29,12 +37,20 @@
     "type_font_h4": "subheading",
     "type_size_h4": "18",
     "type_line_height_h4": "display-loose",
+    "type_letter_spacing_h4": "heading-normal",
+    "type_case_h4": "none",
     "type_font_h5": "subheading",
     "type_size_h5": "14",
     "type_line_height_h5": "display-loose",
+    "type_letter_spacing_h5": "heading-normal",
+    "type_case_h5": "none",
     "type_font_h6": "subheading",
     "type_size_h6": "12",
     "type_line_height_h6": "display-loose",
+    "type_letter_spacing_h6": "heading-normal",
+    "type_case_h6": "none",
+    "page_background_color": "{{ settings.color_palette.background }}",
+    "page_width": "narrow",
     "page_transition_enabled": false,
     "transition_to_main_product": false,
     "card_hover_effect": "none",
@@ -93,6 +109,8 @@
     "variant_button_border_width": 1,
     "variant_button_radius": 0,
     "variant_button_width": "equal-width-buttons",
+    "moats_free_delivery_threshold": 0,
+    "content_for_index": [],
     "color_palette": {
       "background": "#000000",
       "foreground": "#FFFFFF",
@@ -101,13 +119,7 @@
       "color3": "#181818",
       "color4": "#FDBF2D",
       "color5": "#999999"
-    },
-    "type_letter_spacing_h4": "heading-normal",
-    "type_case_h4": "none",
-    "type_letter_spacing_h5": "heading-normal",
-    "type_case_h5": "none",
-    "type_letter_spacing_h6": "heading-normal",
-    "type_case_h6": "none"
+    }
   },
   "presets": {
     "Horizon": {

@@ -1,5 +1,6 @@
 {% doc %}
   Paper card content inside Horizon's existing product-card wrapper.
+  Badges: Sold out, the block badge, Sale, then New for products tagged "new".
   @param {product} product
   @param {block} block
   @param {string} section_id
@@ -18,10 +19,56 @@
     assign badge = 'products.product.sold_out' | t
   elsif badge == blank and product.compare_at_price > product.price
     assign badge = 'Sale'
+  elsif badge == blank
+    if product.tags contains 'new' or product.tags contains 'New'
+      assign badge = 'New'
+    endif
+  endif
+
+  # Colour option: shown as small swatches when the colours have swatch data in Shopify.
+  assign colour_option = null
+  assign colour_index = 0
+  for option in product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name contains 'color' or option_name contains 'colour'
+      assign colour_option = option
+      assign colour_index = forloop.index0
+      break
+    endif
+  endfor
+  assign show_swatches = false
+  if colour_option and colour_option.values.size > 1
+    for value in colour_option.values
+      if value.swatch.color or value.swatch.image
+        assign show_swatches = true
+        break
+      endif
+    endfor
+  endif
+
+  # Subtitle: the block's own text, else the product type. "N colours" only when there are no swatches to show.
+  assign subtitle = block.settings.subtitle
+  if subtitle == blank
+    assign subtitle = product.type
+    if show_swatches == false and colour_option and colour_option.values.size > 1
+      assign colours = colour_option.values.size | append: ' colours'
+      if subtitle == blank
+        assign subtitle = colours
+      else
+        assign subtitle = subtitle | append: ' · ' | append: colours
+      endif
+    endif
+  endif
+
+  # Products with options go to the product page instead of quick-add.
+  assign quick_add = true
+  if product.has_only_default_variant == false or advanced_product
+    assign quick_add = false
   endif
 %}
 {% capture children %}
-  <a class="moats-featured__image-link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+  <div class="moats-featured__media">
+    <a class="moats-featured__image-link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
     {% if product.featured_image %}
       {{ product.featured_image | image_url: width: 1000 | image_tag: widths: '180, 360, 540, 720, 1000', sizes: '(min-width: 1440px) 312px, (min-width: 750px) calc((100vw - 192px) / 4), calc((100vw - 52px) / 2)', loading: 'lazy', class: 'moats-featured__image' }}
     {% else %}
@@ -29,65 +76,83 @@
     {% endif %}
     {% if badge != blank %}<span class="moats-featured__badge">{{ badge | escape }}</span>{% endif %}
   </a>
+  {% if show_swatches %}
+    {%- assign current_colour = variant.options[colour_index] -%}
+    <moats-card-swatches class="moats-featured__swatches" role="group" aria-label="{{ colour_option.name | escape }}: {{ colour_option.values.size }} options">
+      {% for value in colour_option.values %}
+        {% if forloop.index > 5 %}
+          <a class="moats-featured__swatch-more" href="{{ product.url }}" aria-label="{{ forloop.length | minus: 5 }} more {{ colour_option.name | downcase | escape }} options">+ {{ forloop.length | minus: 5 }}</a>
+          {% break %}
+        {% endif %}
+        {%- liquid
+          assign value_name = value | append: ''
+          assign colour_variant = null
+          for item in product.variants
+            if item.options[colour_index] == value_name
+              if colour_variant == null or colour_variant.available == false
+                assign colour_variant = item
+              endif
+              if item.available
+                break
+              endif
+            endif
+          endfor
+          assign colour_image = colour_variant.featured_image | default: product.featured_image
+          assign srcset = ''
+          if colour_image
+            assign widths = '180,360,540,720,1000' | split: ','
+            for w in widths
+              assign image_width = w | plus: 0
+              assign image_src = colour_image | image_url: width: image_width
+              assign srcset = srcset | append: image_src | append: ' ' | append: w | append: 'w'
+              unless forloop.last
+                assign srcset = srcset | append: ', '
+              endunless
+            endfor
+          endif
+          assign swatch_style = ''
+          if value.swatch.image
+            assign swatch_image = value.swatch.image | image_url: width: 48
+            assign swatch_style = 'background-image: url(' | append: swatch_image | append: ');'
+          elsif value.swatch.color
+            assign swatch_style = 'background-color: ' | append: value.swatch.color | append: ';'
+          endif
+        -%}
+        <button
+          type="button"
+          class="moats-featured__swatch"
+          aria-label="{{ value | escape }}"
+          title="{{ value | escape }}"
+          aria-pressed="{% if value_name == current_colour %}true{% else %}false{% endif %}"
+          data-variant-id="{{ colour_variant.id }}"
+          {% if colour_image %}data-src="{{ colour_image | image_url: width: 1000 }}" data-srcset="{{ srcset }}"{% endif %}
+          {% unless colour_variant.available %}data-unavailable{% endunless %}
+        ><span class="moats-featured__swatch-chip" style="{{ swatch_style }}"></span></button>
+      {% endfor %}
+    </moats-card-swatches>
+  {% endif %}
+  </div>
   <div class="moats-featured__details">
     <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
     <div class="moats-featured__price" data-featured-price>{% render 'price', product_resource: product %}</div>
-    {% assign subtitle = block.settings.subtitle | default: product.type %}
     {% if subtitle != blank %}<p class="moats-featured__subtitle">{{ subtitle | escape }}</p>{% endif %}
   </div>
-  {% if advanced_product and product.available %}
-    <a class="moats-featured__add" href="{{ product.url }}">{{ 'actions.choose' | t }}</a>
-  {% else %}
-    <moats-featured-card data-moats-quick-add data-multiple="{{ product.variants_count }}" data-add-label="{{ 'actions.add_to_cart' | t }}" data-added-label="{{ 'actions.added' | t }}" data-loading-label="Adding…" data-error-label="Could not add this item. Please try again.">
+  {%- comment -%} Products with options have no button; the card links to the product page with the chosen colour. {%- endcomment -%}
+  {% if quick_add %}
+    <moats-featured-card data-moats-quick-add data-add-label="{{ 'actions.add_to_cart' | t }}" data-added-label="{{ 'actions.added' | t }}" data-loading-label="Adding…" data-error-label="Could not add this item. Please try again.">
       <product-form-component id="{{ form_id }}-component" data-section-id="{{ section_id }}" data-product-id="{{ product.id }}" data-quantity-default="1">
         <span class="visually-hidden" ref="liveRegion" role="status" aria-live="polite"></span>
         {% form 'product', product, id: form_id %}
-          {% if product.variants_count > 1 %}
-            <label class="moats-featured__fallback" data-native-selector>
-              <span>{{ 'actions.choose' | t }}</span>
-              <select name="id" ref="variantId" required>
-                <option value="" selected>Choose an option</option>
-                {% for item in product.variants %}<option value="{{ item.id }}"{% unless item.available %} disabled{% endunless %}>{{ item.title | escape }} — {{ item.price | money | strip_html }}{% unless item.available %} — Sold out{% endunless %}</option>{% endfor %}
-              </select>
-            </label>
-          {% else %}
-            <input type="hidden" name="id" ref="variantId" value="{{ variant.id }}">
-          {% endif %}
+          <input type="hidden" name="id" ref="variantId" value="{{ variant.id }}">
           <input type="hidden" name="quantity" value="1">
           <button class="moats-featured__add" type="submit" name="add" data-featured-add aria-label="{{ 'actions.add_to_cart' | t }}: {{ product.title | escape }}"{% unless product.available %} disabled{% endunless %}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 20.5H4L5 8.5H19L19.375 13M9 11V7a3 3 0 0 1 6 0v4M19 15.75V21.25M16.25 18.5H21.75" stroke="currentColor" stroke-width="1.5"/></svg>
             <span data-featured-label>{% if product.available %}{{ 'actions.add_to_cart' | t }}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}</span>
           </button>
-          {% if product.variants_count > 1 and product.available %}
-            <div class="moats-featured__selector" id="{{ form_id }}-options" data-featured-selector hidden>
-              {% for option in product.options_with_values %}
-                <fieldset data-option-index="{{ forloop.index0 }}">
-                  <legend{% if option.name == 'Size' or option.name == 'size' %} class="visually-hidden"{% endif %}>{{ option.name | escape }}</legend>
-                  <div class="moats-featured__option-carousel"{% if option.values.size > 5 %} data-option-carousel{% endif %}>
-                    {% if option.values.size > 5 %}
-                      <button type="button" class="moats-featured__option-arrow" data-option-scroll="-1" aria-label="Previous {{ option.name | escape }} options" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="1.5"/></svg></button>
-                    {% endif %}
-                    <div class="moats-featured__options">
-                    {% for value in option.values %}
-                      <button type="button" class="moats-featured__option" data-option-value="{{ value | escape }}" aria-pressed="false">{{ value | escape }}</button>
-                    {% endfor %}
-                    </div>
-                    {% if option.values.size > 5 %}
-                      <button type="button" class="moats-featured__option-arrow" data-option-scroll="1" aria-label="Next {{ option.name | escape }} options"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5L16 12L9 19" stroke="currentColor" stroke-width="1.5"/></svg></button>
-                    {% endif %}
-                  </div>
-                </fieldset>
-              {% endfor %}
-              <button class="moats-featured__cancel" type="button" data-featured-cancel>Cancel</button>
-            </div>
-          {% endif %}
         {% endform %}
       </product-form-component>
       <p class="moats-featured__error" role="alert" data-featured-error hidden></p>
       <span class="visually-hidden" data-featured-status role="status"></span>
-      <script type="application/json" data-featured-variants>[
-        {% for item in product.variants %}{"id":{{ item.id | append: '' | json }},"available":{{ item.available | json }},"options":{{ item.options | json }},"price":{{ item.price | money | strip_html | json }}}{% unless forloop.last %},{% endunless %}{% endfor %}
-      ]</script>
     </moats-featured-card>
   {% endif %}
 {% endcapture %}

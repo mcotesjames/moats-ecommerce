@@ -1,0 +1,44 @@
+{%- comment -%}
+  MOATS cart page (Paper "Cart page"). Markup lives in moats-cart-page-content so the empty
+  state can be swapped in by Horizon when the last item is removed.
+{%- endcomment -%}
+{{ 'moats-cart-page.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'component-cart-items.js' | asset_url }}"></script>
+<script type="module" src="{{ 'component-cart-quantity-selector.js' | asset_url }}"></script>
+<script type="module" src="{{ 'cart-discount.js' | asset_url }}"></script>
+
+{% capture cart_items_children %}
+  <template id="empty-cart-template">
+    {% render 'moats-cart-page-content', cart_settings: section.settings, section_id: section.id, force_empty: true %}
+  </template>
+  {% render 'moats-cart-page-content', cart_settings: section.settings, section_id: section.id %}
+{% endcapture %}
+
+<div class="moats-cartpage">
+  {% render 'cart-items-component', children: cart_items_children, section_id: section.id %}
+</div>
+
+{% schema %}
+{
+  "name": "MOATS cart",
+  "class": "moats-cart-section",
+  "enabled_on": { "templates": ["cart"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Your cart" },
+    { "type": "text", "id": "continue_label", "label": "Continue shopping label", "default": "Continue shopping" },
+    { "type": "url", "id": "continue_link", "label": "Continue shopping link", "info": "Uses All products when empty." },
+    { "type": "header", "content": "Prize draw" },
+    { "type": "text", "id": "prize_note", "label": "Note under the items", "default": "This order is an entry into this month's prize draw." },
+    { "type": "text", "id": "prize_link_label", "label": "Link label", "default": "How it works" },
+    { "type": "url", "id": "prize_link", "label": "Link", "info": "The link is hidden until this is set." },
+    { "type": "header", "content": "Order summary" },
+    { "type": "text", "id": "summary_heading", "label": "Heading", "default": "Order summary" },
+    { "type": "text", "id": "delivery_label", "label": "Delivery row label", "default": "UK delivery" },
+    { "type": "text", "id": "delivery_pending", "label": "Delivery row value", "default": "Calculated at checkout", "info": "Shows \"Free\" instead once the cart reaches the free delivery threshold (Theme settings → MOATS cart drawer)." },
+    { "type": "text", "id": "checkout_label", "label": "Checkout button", "default": "Checkout" },
+    { "type": "text", "id": "small_print", "label": "Small print (desktop)", "default": "Prices include VAT. Delivery options are confirmed at checkout." },
+    { "type": "text", "id": "small_print_mobile", "label": "Small print (mobile)", "default": "Prices include VAT. This order is an entry into this month's prize draw.", "info": "The prize note above the summary is hidden on mobile, so it can go here." }
+  ],
+  "presets": [{ "name": "MOATS cart" }]
+}
+{% endschema %}

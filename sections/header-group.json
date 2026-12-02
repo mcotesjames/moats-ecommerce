@@ -76,8 +76,8 @@
       ],
       "settings": {
         "sticky": true,
-        "announcement": "The store is open. Free UK delivery on orders over \u00a340",
-        "announcement_mobile": "Free UK delivery on orders over \u00a340",
+        "announcement": "The store is open.",
+        "announcement_mobile": "",
         "announcement_label": "Store announcement",
         "help_label": "Help",
         "back_label": "Menu",

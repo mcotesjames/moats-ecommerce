@@ -39,26 +39,45 @@
 .moats-featured [data-added] .moats-featured__add { border-color: var(--moats-featured-accent); background: var(--moats-featured-accent); color: var(--moats-featured-on-accent); }
 .moats-featured [data-added] .moats-featured__add svg { display: none; }
 .moats-featured [data-added] .moats-featured__add::before { content: ''; width: 7px; height: 12px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-.moats-featured__selector { padding-top: 0; }
-.moats-featured__selector fieldset { min-width: 0; margin: 0 0 12px; padding: 0; border: 0; }
-.moats-featured__selector legend { padding: 0 0 8px; font-size: 13px; line-height: 20px; }
-.moats-featured__option-carousel { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.moats-featured__options { display: flex; flex: 1; flex-wrap: nowrap; gap: 6px; min-width: 0; }
-.moats-featured__option { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 8px 2px; border: 1px solid var(--moats-featured-border); background: transparent; color: inherit; font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
-.moats-featured [data-option-carousel] .moats-featured__options { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.moats-featured [data-option-carousel] .moats-featured__options::-webkit-scrollbar { display: none; }
-.moats-featured [data-option-carousel] .moats-featured__option { flex: 0 0 max(44px, calc((100% - 24px) / 5)); scroll-snap-align: start; }
-.moats-featured [data-option-carousel] .moats-featured__option:focus-visible { outline-offset: -3px; }
-.moats-featured__option-arrow { display: flex; flex: 0 0 24px; align-items: center; justify-content: center; height: 44px; padding: 0; border: 0; background: transparent; color: var(--moats-featured-accent); cursor: pointer; }
-.moats-featured__option-arrow:disabled { opacity: 0.3; cursor: default; }
-.moats-featured__option[aria-pressed='true'] { background: var(--moats-featured-accent); border-color: var(--moats-featured-accent); color: var(--moats-featured-on-accent); }
-.moats-featured__option:disabled { color: rgb(var(--color-foreground-rgb) / 40%); border-color: rgb(var(--color-foreground-rgb) / 12%); text-decoration: line-through; cursor: not-allowed; }
-.moats-featured__cancel { min-height: 44px; padding: 8px 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+/* Card colour swatches: a frosted glass bar over the bottom of the product photo */
+.moats-featured__media { position: relative; }
+.moats-featured__swatches {
+  position: absolute;
+  inset-inline-end: 12px;
+  bottom: 12px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - 24px);
+  padding: 4px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  background: rgb(18 18 18 / 32%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+}
+.moats-featured__swatch { position: relative; display: flex; flex: 0 0 auto; width: 28px; height: 28px; padding: 4px; border: 1px solid transparent; border-radius: 0; background: transparent; cursor: pointer; }
+.moats-featured__swatch-chip { display: block; width: 100%; height: 100%; background-position: center; background-size: cover; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 35%); }
+.moats-featured__swatch:hover { border-color: rgb(255 255 255 / 50%); }
+.moats-featured__swatch[aria-pressed='true'] { border-color: #fff; }
+.moats-featured .moats-featured__swatch:focus-visible { outline: 2px solid var(--moats-featured-accent); outline-offset: 0; }
+/* Bigger tap area without changing the visible size */
+.moats-featured__swatch::before { content: ''; position: absolute; inset: -8px -1px; }
+.moats-featured__swatch[data-unavailable] .moats-featured__swatch-chip { opacity: 0.45; }
+.moats-featured__swatch-more { padding: 0 6px 0 4px; color: #fff; font-size: 12px; font-weight: 500; line-height: 28px; text-decoration: none; white-space: nowrap; }
+.moats-featured__swatch-more:hover { text-decoration: underline; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .moats-featured__swatches { background: rgb(18 18 18 / 78%); }
+}
+@media (max-width: 749px) {
+  .moats-featured__swatches { inset-inline-end: 6px; bottom: 6px; max-width: calc(100% - 12px); padding: 3px; gap: 0; }
+  .moats-featured__swatch { width: 22px; height: 22px; padding: 3px; }
+  .moats-featured__swatch-more { padding-inline: 3px 4px; font-size: 11px; line-height: 22px; }
+}
 .moats-featured__error { margin: 8px 0 0; font-size: 13px; line-height: 20px; }
-.moats-featured__fallback { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-.moats-featured__fallback select { width: 100%; min-height: 44px; background: var(--color-background); color: inherit; }
-.moats-featured :is(a, button, select):focus-visible { outline: 2px solid var(--moats-featured-accent); outline-offset: 3px; }
-.moats-featured :is(.moats-featured__add:not(:disabled), .moats-featured__option:not(:disabled)):hover { border-color: var(--moats-featured-accent); }
+.moats-featured :is(a, button):focus-visible { outline: 2px solid var(--moats-featured-accent); outline-offset: 3px; }
+.moats-featured .moats-featured__add:not(:disabled):hover { border-color: var(--moats-featured-accent); }
 .moats-featured__empty { min-height: 300px; padding: 24px; border: 1px dashed var(--moats-featured-border); font-size: 16px; }
 @media (min-width: 750px) and (max-width: 1100px) {
   .moats-featured { --moats-featured-gutter: 40px; }
