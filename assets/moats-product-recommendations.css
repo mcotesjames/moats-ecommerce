@@ -1,0 +1,16 @@
+/* "You may also like" on the product page: featured cards on the surface colour, 3 columns (Paper PDP). */
+.moats-recs { display: block; }
+.moats-featured.moats-recs__inner { padding-block: 96px; background: var(--moats-recs-surface, #181818); }
+.moats-recs__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.moats-recs .moats-featured__image-link { aspect-ratio: 421 / 400; }
+
+@media (min-width: 750px) and (max-width: 1100px) {
+  .moats-recs__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .moats-recs__grid > :nth-child(n + 3) { display: none; }
+}
+@media (max-width: 749px) {
+  .moats-featured.moats-recs__inner { padding-block: 56px; }
+  .moats-recs .moats-featured__header { flex-wrap: nowrap; margin-bottom: 20px; }
+  .moats-recs .moats-featured__image-link { aspect-ratio: 169 / 216; }
+  .moats-recs__grid > :nth-child(n + 3) { display: none; }
+}

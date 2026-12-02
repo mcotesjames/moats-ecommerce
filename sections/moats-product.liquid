@@ -1,0 +1,239 @@
+{{ 'moats-product.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'moats-product.js' | asset_url }}" type="module"></script>
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign form_id = 'MoatsProductForm-' | append: section.id
+
+  # Breadcrumb collection: the one the shopper came through, else the product's first real collection.
+  assign crumb = collection
+  if crumb == blank
+    for item in product.collections
+      unless item.handle == 'frontpage' or item.handle == 'all'
+        assign crumb = item
+        break
+      endunless
+    endfor
+  endif
+
+  assign media_items = product.media | where: 'media_type', 'image'
+  assign media_count = media_items.size
+
+  assign size_guide = section.settings.size_guide_page
+-%}
+
+<moats-product
+  class="moats-pdp"
+  data-section-id="{{ section.id }}"
+  data-product-url="{{ product.url }}"
+  data-add-label="{{ 'actions.add_to_cart' | t }}"
+  data-sold-out-label="{{ 'products.product.sold_out' | t }}"
+  data-unavailable-label="{{ 'products.product.unavailable' | t }}"
+  data-added-label="{{ 'actions.added' | t }}"
+  data-loading-label="Adding…"
+  data-error-label="Could not add this item. Please try again."
+>
+  <div class="moats-pdp__inner">
+    <nav class="moats-pdp__breadcrumb" aria-label="Breadcrumb">
+      <ol role="list">
+        <li><a href="{{ routes.root_url }}">Home</a></li>
+        {% if crumb != blank %}<li><a href="{{ crumb.url }}">{{ crumb.title | escape }}</a></li>{% endif %}
+        <li><span aria-current="page">{{ product.title | escape }}</span></li>
+      </ol>
+    </nav>
+
+    <div class="moats-pdp__layout">
+      {%- comment -%} Gallery: one scroll-snap track, swipeable on mobile; thumbnails jump to a slide. {%- endcomment -%}
+      <div class="moats-pdp__gallery{% if media_count < 2 %} moats-pdp__gallery--single{% endif %}">
+        <div class="moats-pdp__stage">
+          <div class="moats-pdp__track" data-gallery-track tabindex="0" aria-label="{{ product.title | escape }} images" aria-roledescription="carousel">
+            {% for media in media_items %}
+              <div class="moats-pdp__slide" data-media-id="{{ media.id }}" data-index="{{ forloop.index0 }}" aria-roledescription="slide" aria-label="{{ forloop.index }} / {{ media_count }}">
+                {% if forloop.first %}
+                  {{ media.preview_image | image_url: width: 1400 | image_tag: widths: '390, 600, 780, 1000, 1296, 1400', sizes: '(min-width: 1440px) 648px, (min-width: 750px) 50vw, 100vw', loading: 'eager', fetchpriority: 'high', class: 'moats-pdp__image', alt: media.alt | default: product.title }}
+                {% else %}
+                  {{ media.preview_image | image_url: width: 1400 | image_tag: widths: '390, 600, 780, 1000, 1296, 1400', sizes: '(min-width: 1440px) 648px, (min-width: 750px) 50vw, 100vw', loading: 'lazy', class: 'moats-pdp__image', alt: media.alt | default: product.title }}
+                {% endif %}
+              </div>
+            {% else %}
+              <div class="moats-pdp__slide">{{ 'product-1' | placeholder_svg_tag: 'moats-pdp__image moats-pdp__image--placeholder' }}</div>
+            {% endfor %}
+          </div>
+          {% if media_count > 1 %}
+            <span class="moats-pdp__counter" aria-hidden="true"><span data-gallery-current>1</span> / {{ media_count }}</span>
+          {% endif %}
+        </div>
+
+        {% if media_count > 1 %}
+          <div class="moats-pdp__thumbs" data-gallery-thumbs>
+            {% for media in media_items %}
+              <button class="moats-pdp__thumb" type="button" data-gallery-thumb="{{ forloop.index0 }}" aria-label="Show image {{ forloop.index }} of {{ media_count }}"{% if forloop.first %} aria-current="true"{% endif %}>
+                {{ media.preview_image | image_url: width: 192 | image_tag: widths: '64, 96, 128, 192', sizes: '(min-width: 750px) 96px, 64px', loading: 'lazy', alt: '' }}
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="moats-pdp__info">
+        <div class="moats-pdp__title-block">
+          {% if product.type != blank %}<p class="moats-pdp__eyebrow">{{ product.type | escape }}</p>{% endif %}
+          <div class="moats-pdp__title-row">
+            <h1 class="moats-pdp__title">{{ product.title | escape }}</h1>
+            <p class="moats-pdp__price" data-product-price>
+              <span data-price>{{ current_variant.price | money_without_trailing_zeros }}</span>
+              <s class="moats-pdp__compare" data-compare-price{% unless current_variant.compare_at_price > current_variant.price %} hidden{% endunless %}>
+                {%- if current_variant.compare_at_price > current_variant.price -%}{{ current_variant.compare_at_price | money_without_trailing_zeros }}{%- endif -%}
+              </s>
+            </p>
+          </div>
+        </div>
+
+        {% unless product.has_only_default_variant %}
+          {% for option in product.options_with_values %}
+            {%- liquid
+              assign is_swatch = false
+              for value in option.values
+                if value.swatch.color or value.swatch.image
+                  assign is_swatch = true
+                  break
+                endif
+              endfor
+              assign option_name = option.name | downcase
+              assign is_size = false
+              if option_name contains 'size'
+                assign is_size = true
+              endif
+            -%}
+            <div class="moats-pdp__option{% if is_swatch %} moats-pdp__option--swatch{% endif %}{% if forloop.first %} moats-pdp__option--first{% endif %}" role="group" aria-labelledby="OptionLabel-{{ section.id }}-{{ forloop.index0 }}" data-option-index="{{ forloop.index0 }}">
+              <div class="moats-pdp__option-head">
+                <p class="moats-pdp__option-label" id="OptionLabel-{{ section.id }}-{{ forloop.index0 }}">
+                  {{ option.name | escape }}
+                  <span class="moats-pdp__option-value" data-option-selected>{{ option.selected_value | escape }}</span>
+                </p>
+                {% if is_size and size_guide != blank %}
+                  <a class="moats-pdp__text-link" href="{{ size_guide.url }}">{{ section.settings.size_guide_label | default: 'Size guide' | escape }}</a>
+                {% endif %}
+              </div>
+              <div class="moats-pdp__values{% if option.values.size > 8 %} moats-pdp__values--wrap{% endif %}">
+                {% for value in option.values %}
+                  {%- liquid
+                    assign swatch_style = ''
+                    if value.swatch.image
+                      assign swatch_image = value.swatch.image | image_url: width: 96
+                      assign swatch_style = 'background-image: url(' | append: swatch_image | append: ');'
+                    elsif value.swatch.color
+                      assign swatch_style = 'background-color: ' | append: value.swatch.color | append: ';'
+                    endif
+                  -%}
+                  <button
+                    type="button"
+                    class="moats-pdp__value{% if is_swatch %} moats-pdp__value--swatch{% endif %}"
+                    data-option-value="{{ value | escape }}"
+                    aria-pressed="{{ value.selected }}"
+                    {% unless value.available %}data-unavailable{% endunless %}
+                    {% if is_swatch %}aria-label="{{ value | escape }}"{% endif %}
+                  >
+                    {%- if is_swatch -%}
+                      <span class="moats-pdp__swatch" style="{{ swatch_style }}"></span>
+                    {%- else -%}
+                      {{ value | escape }}
+                    {%- endif -%}
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        {% endunless %}
+
+        <product-form-component
+          class="moats-pdp__form"
+          data-section-id="{{ section.id }}"
+          data-product-id="{{ product.id }}"
+          data-product-url="{{ product.url }}"
+          data-quantity-default="1"
+          on:submit="/handleSubmit"
+        >
+          <span class="visually-hidden" ref="liveRegion" role="status" aria-live="polite"></span>
+          {% form 'product', product, id: form_id, novalidate: 'novalidate' %}
+            <input type="hidden" name="id" ref="variantId" value="{{ current_variant.id }}" data-variant-input>
+            <noscript>
+              <label class="moats-pdp__noscript">
+                {{ 'actions.choose' | t }}
+                <select name="id">
+                  {% for variant in product.variants %}
+                    <option value="{{ variant.id }}"{% if variant == current_variant %} selected{% endif %}{% unless variant.available %} disabled{% endunless %}>{{ variant.title | escape }} — {{ variant.price | money | strip_html }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+            </noscript>
+            <div class="moats-pdp__buy">
+              <div class="moats-pdp__quantity">
+                <button type="button" data-quantity-step="-1" aria-label="{{ 'accessibility.decrease_quantity' | t }}">
+                  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10" stroke="currentColor" stroke-width="1.5"/></svg>
+                </button>
+                <input type="number" name="quantity" value="1" min="1" step="1" inputmode="numeric" aria-label="{{ 'accessibility.quantity' | t }}" data-quantity-input>
+                <button type="button" data-quantity-step="1" aria-label="{{ 'accessibility.increase_quantity' | t }}">
+                  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10" stroke="currentColor" stroke-width="1.5"/></svg>
+                </button>
+              </div>
+              <button class="moats-pdp__add" type="submit" name="add" data-add-button{% unless current_variant.available %} disabled{% endunless %}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 20.5H4L5 8.5H19L19.375 13M9 11V7a3 3 0 0 1 6 0v4M19 15.75V21.25M16.25 18.5H21.75" stroke="currentColor" stroke-width="1.5"/></svg>
+                <span data-add-text>
+                  {%- if current_variant.available -%}
+                    {{ 'actions.add_to_cart' | t }} · {{ current_variant.price | money_without_trailing_zeros }}
+                  {%- else -%}
+                    {{ 'products.product.sold_out' | t }}
+                  {%- endif -%}
+                </span>
+              </button>
+            </div>
+          {% endform %}
+          <p class="moats-pdp__error" role="alert" data-add-error hidden></p>
+        </product-form-component>
+
+        {% if section.settings.prize_note != blank %}
+          <div class="moats-pdp__prize">
+            <p>{{ section.settings.prize_note | escape }}</p>
+            {% if section.settings.prize_link != blank and section.settings.prize_link_label != blank %}
+              <a class="moats-pdp__text-link" href="{{ section.settings.prize_link }}">{{ section.settings.prize_link_label | escape }}</a>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        {% if product.description != blank %}
+          <div class="moats-pdp__description">
+            <h2>{{ section.settings.description_label | default: 'Description' | escape }}</h2>
+            <div class="moats-pdp__rte">{{ product.description }}</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-product-variants>
+    [{% for variant in product.variants %}{"id":{{ variant.id | json }},"available":{{ variant.available | json }},"options":{{ variant.options | json }},"price":{{ variant.price | money_without_trailing_zeros | strip_html | json }},"compare":{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money_without_trailing_zeros | strip_html | json }}{% else %}null{% endif %},"media":{{ variant.featured_media.id | default: 'null' }}}{% unless forloop.last %},{% endunless %}{% endfor %}]
+  </script>
+</moats-product>
+
+<script type="application/ld+json">{{ product | structured_data }}</script>
+
+{% schema %}
+{
+  "name": "MOATS product",
+  "class": "moats-product-section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "header", "content": "Size guide" },
+    { "type": "page", "id": "size_guide_page", "label": "Size guide page", "info": "The Size guide link stays hidden until a page is chosen. It shows next to options named Size." },
+    { "type": "text", "id": "size_guide_label", "label": "Size guide link label", "default": "Size guide" },
+    { "type": "header", "content": "Prize note" },
+    { "type": "text", "id": "prize_note", "label": "Text", "default": "Every purchase is an entry into this month's prize draw.", "info": "Leave empty to hide the note." },
+    { "type": "text", "id": "prize_link_label", "label": "Link label", "default": "How it works" },
+    { "type": "url", "id": "prize_link", "label": "Link", "info": "The link stays hidden until a URL is set." },
+    { "type": "header", "content": "Description" },
+    { "type": "text", "id": "description_label", "label": "Heading", "default": "Description" }
+  ],
+  "presets": [{ "name": "MOATS product" }]
+}
+{% endschema %}

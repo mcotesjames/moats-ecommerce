@@ -1,0 +1,54 @@
+{%- comment -%}
+  "You may also like": Shopify's product recommendations, loaded after the page by Horizon's
+  <product-recommendations> component. Cards reuse the MOATS featured product card.
+{%- endcomment -%}
+{{ 'moats-featured-products.css' | asset_url | stylesheet_tag }}
+{{ 'moats-product-recommendations.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'moats-featured-products.js' | asset_url }}" type="module"></script>
+<script src="{{ 'product-recommendations.js' | asset_url }}" type="module" fetchpriority="low"></script>
+
+<product-recommendations
+  id="product-recommendations-{{ section.id }}"
+  class="moats-recs"
+  data-url="{{ routes.product_recommendations_url }}?limit={{ section.settings.limit }}"
+  data-section-id="{{ section.id }}"
+  data-product-id="{{ product.id }}"
+  data-intent="related"
+  data-recommendations-performed="{{ recommendations.performed }}"
+  data-hydration-key="product-recommendations-{{ section.id }}"
+>
+  {%- if recommendations.performed and recommendations.products_count > 0 -%}
+    <moats-featured-products class="moats-featured moats-recs__inner" style="--moats-recs-surface: {{ settings.color_palette.color3 | default: '#181818' }};" role="region" aria-labelledby="RecsTitle-{{ section.id }}">
+      <div class="moats-featured__inner">
+        <div class="moats-featured__header">
+          <h2 id="RecsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+          {% if section.settings.link_label != blank %}
+            <a class="moats-featured__shop-link" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}{% if section.settings.show_count %} {{ collections.all.all_products_count }}{% endif %}</a>
+          {% endif %}
+        </div>
+        <div class="moats-featured__grid moats-recs__grid">
+          {% for item in recommendations.products %}
+            {% assign card_id = 'rec-' | append: item.id %}
+            {% render 'moats-featured-card', product: item, section_id: section.id, card_id: card_id %}
+          {% endfor %}
+        </div>
+      </div>
+    </moats-featured-products>
+  {%- endif -%}
+</product-recommendations>
+
+{% schema %}
+{
+  "name": "MOATS recommendations",
+  "class": "moats-recs-section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "You may also like" },
+    { "type": "range", "id": "limit", "label": "Products", "min": 2, "max": 6, "step": 1, "default": 3, "info": "Mobile shows the first two." },
+    { "type": "text", "id": "link_label", "label": "Shop link label", "default": "Shop all" },
+    { "type": "url", "id": "link", "label": "Shop link", "info": "Uses All products when empty." },
+    { "type": "checkbox", "id": "show_count", "label": "Append total store product count", "default": true }
+  ],
+  "presets": [{ "name": "MOATS recommendations" }]
+}
+{% endschema %}

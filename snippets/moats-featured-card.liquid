@@ -3,10 +3,12 @@
   @param {product} product
   @param {block} block
   @param {string} section_id
+  @param {string} [card_id] - Unique id for the card's form when there is no block, e.g. recommendations.
 {% enddoc %}
 {% liquid
   assign variant = product.selected_or_first_available_variant
-  assign form_id = 'MoatsFeatured-' | append: section_id | append: '-' | append: block.id
+  assign card_key = card_id | default: block.id
+  assign form_id = 'MoatsFeatured-' | append: section_id | append: '-' | append: card_key
   assign advanced_product = false
   if product.selling_plan_groups.size > 0 or product.requires_selling_plan or product.variants_count > 250 or variant.quantity_rule.min > 1 or variant.quantity_rule.increment > 1 or product.gift_card?
     assign advanced_product = true
