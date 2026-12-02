@@ -1,0 +1,199 @@
+/* Exact Paper tokens, scoped to avoid collisions with Horizon's own tokens.
+   Colours and font families consume their existing theme-settings mappings. */
+.moats-hero {
+  --moats-color-text: var(--color-foreground);
+  --moats-color-accent: var(--color-primary-button-background);
+  --moats-color-on-accent: var(--color-primary-button-text);
+  --moats-color-border-emphasis: rgb(var(--color-foreground-rgb) / 40%);
+  --moats-font-sans: var(--font-body--family);
+  --moats-font-weight-light: 300;
+  --moats-font-weight-regular: 400;
+  --moats-font-weight-medium: 500;
+  --moats-text-display: 80px;
+  --moats-text-display-mobile: 56px;
+  --moats-text-body: 16px;
+  --moats-text-button: 15px;
+  --moats-leading-display: 80px;
+  --moats-leading-display-mobile: 56px;
+  --moats-leading-body: 26px;
+  --moats-leading-24: 24px;
+  --moats-leading-18: 18px;
+  --moats-tracking-display: -0.04em;
+  --moats-spacing-3: 12px;
+  --moats-spacing-5: 20px;
+  --moats-spacing-6: 24px;
+  --moats-spacing-10: 40px;
+  --moats-spacing-gutter: 72px;
+  --moats-spacing-gutter-mobile: 20px;
+  --moats-container-page: 1440px;
+
+  padding-bottom: var(--moats-spacing-10);
+  background: var(--color-background);
+  color: var(--moats-color-text);
+  font-family: var(--moats-font-sans);
+  font-synthesis: none;
+}
+
+.moats-hero__stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 509px;
+}
+
+.moats-hero__picture {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+
+.moats-hero__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--moats-hero-position, 50% 50%);
+}
+
+.moats-hero__inner {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: var(--moats-container-page);
+  margin-inline: auto;
+  padding: 60px var(--moats-spacing-gutter);
+}
+
+.moats-hero__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  padding: 30px;
+  background: rgb(0 0 0 / 60%);
+}
+
+.moats-hero__title {
+  max-width: 100%;
+  margin: 0;
+  font-family: var(--moats-font-sans);
+  font-size: var(--moats-text-display);
+  font-weight: var(--moats-font-weight-light);
+  font-style: normal;
+  line-height: var(--moats-leading-display);
+  letter-spacing: var(--moats-tracking-display);
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.moats-hero__title span {
+  color: var(--moats-color-accent);
+}
+
+.moats-hero__description {
+  width: 440px;
+  max-width: 100%;
+  font-size: var(--moats-text-body);
+  font-weight: var(--moats-font-weight-regular);
+  line-height: var(--moats-leading-body);
+  overflow-wrap: anywhere;
+}
+
+.moats-hero__title + .moats-hero__description {
+  margin-top: var(--moats-spacing-5);
+}
+
+.moats-hero__description > :first-child { margin-top: 0; }
+.moats-hero__description > :last-child { margin-bottom: 0; }
+.moats-hero__description a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+
+.moats-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--moats-spacing-3);
+  max-width: 100%;
+}
+
+:is(.moats-hero__description, .moats-hero__title) + .moats-hero__actions {
+  margin-top: var(--moats-spacing-6);
+}
+
+.moats-hero__button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 48px;
+  max-width: 100%;
+  padding: 12px var(--moats-spacing-6);
+  border: 1px solid transparent;
+  border-radius: 0;
+  font-family: var(--moats-font-sans);
+  font-size: var(--moats-text-button);
+  font-weight: var(--moats-font-weight-medium);
+  line-height: var(--moats-leading-18);
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.moats-hero__button--primary {
+  background: var(--moats-color-accent);
+  color: var(--moats-color-on-accent);
+}
+
+.moats-hero__button--primary:hover {
+  background: var(--color-primary-button-hover-background);
+  color: var(--color-primary-button-hover-text);
+}
+
+.moats-hero__button--secondary {
+  border-color: var(--moats-color-border-emphasis);
+  background: transparent;
+  color: var(--moats-color-text);
+}
+
+.moats-hero__button--secondary:hover {
+  border-color: var(--moats-color-accent);
+  background: rgb(0 0 0 / 60%);
+  color: var(--moats-color-text);
+}
+
+.moats-hero :is(a, button):focus-visible {
+  outline: 2px solid var(--moats-color-accent);
+  outline-offset: 4px;
+}
+
+.moats-hero__button--primary:focus-visible {
+  outline-color: var(--moats-color-text);
+}
+
+@media (max-width: 749px) {
+  .moats-hero { padding-bottom: 0; }
+  .moats-hero__stage { min-height: 560px; }
+  .moats-hero__stage::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: max(360px, 65%);
+    background: linear-gradient(180deg, transparent 0%, #000000bf 55%, #000000f2 100%);
+    background: linear-gradient(in oklab 180deg, transparent 0%, #000000bf 55%, #000000f2 100%);
+    pointer-events: none;
+  }
+  .moats-hero__image { object-position: var(--moats-hero-position-mobile, 50% 50%); }
+  .moats-hero__inner { padding: var(--moats-spacing-5) var(--moats-spacing-gutter-mobile); }
+  .moats-hero__panel { width: 100%; padding: 0; background: transparent; }
+  .moats-hero__title { font-size: var(--moats-text-display-mobile); line-height: var(--moats-leading-display-mobile); }
+  .moats-hero__description { width: 100%; font-size: var(--moats-text-button); line-height: var(--moats-leading-24); }
+  .moats-hero__actions { width: 100%; }
+  .moats-hero__button { flex: 1 1 0; min-width: 0; min-height: 52px; padding-inline: var(--moats-spacing-3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moats-hero__button { transition: none; }
+}

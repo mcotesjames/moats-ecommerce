@@ -1,0 +1,92 @@
+{% doc %}
+  Paper card content inside Horizon's existing product-card wrapper.
+  @param {product} product
+  @param {block} block
+  @param {string} section_id
+{% enddoc %}
+{% liquid
+  assign variant = product.selected_or_first_available_variant
+  assign form_id = 'MoatsFeatured-' | append: section_id | append: '-' | append: block.id
+  assign advanced_product = false
+  if product.selling_plan_groups.size > 0 or product.requires_selling_plan or product.variants_count > 250 or variant.quantity_rule.min > 1 or variant.quantity_rule.increment > 1 or product.gift_card?
+    assign advanced_product = true
+  endif
+  assign badge = block.settings.badge
+  if product.available == false
+    assign badge = 'products.product.sold_out' | t
+  elsif badge == blank and product.compare_at_price > product.price
+    assign badge = 'Sale'
+  endif
+%}
+{% capture children %}
+  <a class="moats-featured__image-link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+    {% if product.featured_image %}
+      {{ product.featured_image | image_url: width: 1000 | image_tag: widths: '180, 360, 540, 720, 1000', sizes: '(min-width: 1440px) 312px, (min-width: 750px) calc((100vw - 192px) / 4), calc((100vw - 52px) / 2)', loading: 'lazy', class: 'moats-featured__image' }}
+    {% else %}
+      {{ 'product-1' | placeholder_svg_tag: 'moats-featured__image' }}
+    {% endif %}
+    {% if badge != blank %}<span class="moats-featured__badge">{{ badge | escape }}</span>{% endif %}
+  </a>
+  <div class="moats-featured__details">
+    <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+    <div class="moats-featured__price" data-featured-price>{% render 'price', product_resource: product %}</div>
+    {% assign subtitle = block.settings.subtitle | default: product.type %}
+    {% if subtitle != blank %}<p class="moats-featured__subtitle">{{ subtitle | escape }}</p>{% endif %}
+  </div>
+  {% if advanced_product and product.available %}
+    <a class="moats-featured__add" href="{{ product.url }}">{{ 'actions.choose' | t }}</a>
+  {% else %}
+    <moats-featured-card data-moats-quick-add data-multiple="{{ product.variants_count }}" data-add-label="{{ 'actions.add_to_cart' | t }}" data-added-label="{{ 'actions.added' | t }}" data-loading-label="Adding…" data-error-label="Could not add this item. Please try again.">
+      <product-form-component id="{{ form_id }}-component" data-section-id="{{ section_id }}" data-product-id="{{ product.id }}" data-quantity-default="1">
+        <span class="visually-hidden" ref="liveRegion" role="status" aria-live="polite"></span>
+        {% form 'product', product, id: form_id %}
+          {% if product.variants_count > 1 %}
+            <label class="moats-featured__fallback" data-native-selector>
+              <span>{{ 'actions.choose' | t }}</span>
+              <select name="id" ref="variantId" required>
+                <option value="" selected>Choose an option</option>
+                {% for item in product.variants %}<option value="{{ item.id }}"{% unless item.available %} disabled{% endunless %}>{{ item.title | escape }} — {{ item.price | money | strip_html }}{% unless item.available %} — Sold out{% endunless %}</option>{% endfor %}
+              </select>
+            </label>
+          {% else %}
+            <input type="hidden" name="id" ref="variantId" value="{{ variant.id }}">
+          {% endif %}
+          <input type="hidden" name="quantity" value="1">
+          <button class="moats-featured__add" type="submit" name="add" data-featured-add aria-label="{{ 'actions.add_to_cart' | t }}: {{ product.title | escape }}"{% unless product.available %} disabled{% endunless %}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 20.5H4L5 8.5H19L19.375 13M9 11V7a3 3 0 0 1 6 0v4M19 15.75V21.25M16.25 18.5H21.75" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span data-featured-label>{% if product.available %}{{ 'actions.add_to_cart' | t }}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}</span>
+          </button>
+          {% if product.variants_count > 1 and product.available %}
+            <div class="moats-featured__selector" id="{{ form_id }}-options" data-featured-selector hidden>
+              {% for option in product.options_with_values %}
+                <fieldset data-option-index="{{ forloop.index0 }}">
+                  <legend{% if option.name == 'Size' or option.name == 'size' %} class="visually-hidden"{% endif %}>{{ option.name | escape }}</legend>
+                  <div class="moats-featured__option-carousel"{% if option.values.size > 5 %} data-option-carousel{% endif %}>
+                    {% if option.values.size > 5 %}
+                      <button type="button" class="moats-featured__option-arrow" data-option-scroll="-1" aria-label="Previous {{ option.name | escape }} options" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="1.5"/></svg></button>
+                    {% endif %}
+                    <div class="moats-featured__options">
+                    {% for value in option.values %}
+                      <button type="button" class="moats-featured__option" data-option-value="{{ value | escape }}" aria-pressed="false">{{ value | escape }}</button>
+                    {% endfor %}
+                    </div>
+                    {% if option.values.size > 5 %}
+                      <button type="button" class="moats-featured__option-arrow" data-option-scroll="1" aria-label="Next {{ option.name | escape }} options"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5L16 12L9 19" stroke="currentColor" stroke-width="1.5"/></svg></button>
+                    {% endif %}
+                  </div>
+                </fieldset>
+              {% endfor %}
+              <button class="moats-featured__cancel" type="button" data-featured-cancel>Cancel</button>
+            </div>
+          {% endif %}
+        {% endform %}
+      </product-form-component>
+      <p class="moats-featured__error" role="alert" data-featured-error hidden></p>
+      <span class="visually-hidden" data-featured-status role="status"></span>
+      <script type="application/json" data-featured-variants>[
+        {% for item in product.variants %}{"id":{{ item.id | append: '' | json }},"available":{{ item.available | json }},"options":{{ item.options | json }},"price":{{ item.price | money | strip_html | json }}}{% unless forloop.last %},{% endunless %}{% endfor %}
+      ]</script>
+    </moats-featured-card>
+  {% endif %}
+{% endcapture %}
+{% render 'product-card', product: product, block: block, children: children, product_card_gap: 16, product_view_context: 'collection' %}

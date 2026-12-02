@@ -1,0 +1,87 @@
+{{ 'moats-categories.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'moats-categories.js' | asset_url }}" type="module"></script>
+
+{% liquid
+  assign category_count = 0
+  for block in section.blocks
+    if block.settings.collection != blank and block.settings.collection.all_products_count > 0
+      assign category_count = category_count | plus: 1
+    endif
+  endfor
+%}
+
+{% if category_count > 0 or request.design_mode %}
+  <moats-categories class="moats-categories" role="region" aria-labelledby="CategoryTitle-{{ section.id }}" style="--moats-category-surface: {{ settings.color_palette.color3 | default: '#181818' }};">
+    <div class="moats-categories__inner">
+      <div class="moats-categories__intro">
+        <h2 id="CategoryTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+        {% if section.settings.description != blank %}<div class="moats-categories__description">{{ section.settings.description }}</div>{% endif %}
+        <div class="moats-categories__preview" aria-hidden="true">
+          {% assign image_index = 0 %}
+          {% for block in section.blocks %}
+            {% assign category = block.settings.collection %}
+            {% if category != blank and category.all_products_count > 0 %}
+              <div class="moats-categories__preview-item" data-category-image="{{ block.id }}"{% if image_index > 0 %} hidden{% endif %}>
+                {% if category.image != blank %}
+                  {{ category.image | image_url: width: 1080 | image_tag: widths: '360, 540, 720, 1080', sizes: '(min-width: 1100px) 360px, 35vw', loading: 'lazy', alt: '', class: 'moats-categories__image' }}
+                {% endif %}
+              </div>
+              {% assign image_index = image_index | plus: 1 %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      <nav class="moats-categories__navigation" aria-label="{{ section.settings.heading | escape }}">
+        <ol class="moats-categories__list" role="list">
+          {% assign row_index = 0 %}
+          {% for block in section.blocks %}
+            {% assign category = block.settings.collection %}
+            {% if category != blank and category.all_products_count > 0 %}
+              {% assign row_index = row_index | plus: 1 %}
+              <li {{ block.shopify_attributes }} data-category-block="{{ block.id }}">
+                <a class="moats-categories__link{% if row_index == 1 %} is-active{% endif %}" href="{{ category.url }}" data-category-link="{{ block.id }}">
+                  <span class="moats-categories__number" aria-hidden="true">{% if row_index < 10 %}0{% endif %}{{ row_index }}</span>
+                  <span class="moats-categories__thumbnail" aria-hidden="true">
+                    {% if category.image != blank %}
+                      {{ category.image | image_url: width: 192 | image_tag: widths: '64, 128, 192', sizes: '64px', loading: 'lazy', alt: '', class: 'moats-categories__image' }}
+                    {% endif %}
+                  </span>
+                  <span class="moats-categories__name">{{ block.settings.title | default: category.title | escape }}</span>
+                  <span class="moats-categories__count">{{ category.all_products_count }} {{ category.all_products_count | pluralize: section.settings.singular_label, section.settings.plural_label }}</span>
+                  <svg class="moats-categories__arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19" stroke="currentColor" stroke-width="1.5"/></svg>
+                </a>
+              </li>
+            {% elsif request.design_mode %}
+              <li class="moats-categories__unassigned" {{ block.shopify_attributes }}>
+                <strong>{{ block.settings.title | default: 'Category' | escape }}</strong>
+                <span>Select a collection with products and add its collection image in Shopify.</span>
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ol>
+      </nav>
+    </div>
+  </moats-categories>
+{% endif %}
+
+{% schema %}
+{
+  "name": "MOATS shop by category",
+  "class": "moats-categories-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "max_blocks": 10,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop by category" },
+    { "type": "richtext", "id": "description", "label": "Introduction", "default": "<p>A small range, chosen on purpose.</p>" },
+    { "type": "text", "id": "singular_label", "label": "Singular product label", "default": "product" },
+    { "type": "text", "id": "plural_label", "label": "Plural product label", "default": "products" }
+  ],
+  "blocks": [{
+    "type": "category", "name": "Category", "settings": [
+      { "type": "collection", "id": "collection", "label": "Collection", "info": "Uses this collection's image and live product count. Empty collections are hidden from the storefront." },
+      { "type": "text", "id": "title", "label": "Display name", "info": "Optional. Uses the collection title when empty." }
+    ]
+  }],
+  "presets": [{ "name": "MOATS shop by category", "blocks": [{ "type": "category" }, { "type": "category" }, { "type": "category" }, { "type": "category" }, { "type": "category" }] }]
+}
+{% endschema %}

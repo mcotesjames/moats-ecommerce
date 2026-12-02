@@ -1,0 +1,93 @@
+{{ 'moats-signup.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign klaviyo_code = section.settings.klaviyo_code | strip
+  assign form_id = 'MoatsSignupForm-' | append: section.id
+%}
+
+<section
+  class="moats-signup"
+  {% if section.settings.heading != blank %}aria-labelledby="MoatsSignupTitle-{{ section.id }}"{% endif %}
+>
+  <div class="moats-signup__inner">
+    <div class="moats-signup__intro">
+      {% if section.settings.label != blank %}
+        <p class="moats-signup__label">{{ section.settings.label | escape }}</p>
+      {% endif %}
+      {% if section.settings.heading != blank %}
+        <h2 class="moats-signup__heading" id="MoatsSignupTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      {% endif %}
+    </div>
+
+    <div class="moats-signup__panel">
+      {% if section.settings.description != blank %}
+        <div class="moats-signup__description">{{ section.settings.description }}</div>
+      {% endif %}
+
+      {% if klaviyo_code != blank %}
+        {%- comment -%} Klaviyo embed, pasted in the theme editor. Styled to match below. {%- endcomment -%}
+        <div class="moats-signup__klaviyo">{{ klaviyo_code }}</div>
+      {% else %}
+        {%- comment -%} Fallback until Klaviyo code is added: Shopify's own marketing sign up. {%- endcomment -%}
+        {% form 'customer', id: form_id, class: 'moats-signup__form' %}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <div class="moats-signup__fields">
+            <label class="visually-hidden" for="MoatsSignupEmail-{{ section.id }}">{{ section.settings.placeholder | escape }}</label>
+            <input
+              class="moats-signup__input"
+              id="MoatsSignupEmail-{{ section.id }}"
+              type="email"
+              name="contact[email]"
+              autocomplete="email"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="{{ section.settings.placeholder | escape }}"
+              value="{{ form.email }}"
+              required
+              {% if form.errors %}aria-invalid="true" aria-describedby="MoatsSignupStatus-{{ section.id }}"{% endif %}
+            >
+            <button class="moats-signup__button" type="submit">{{ section.settings.button_label | escape }}</button>
+          </div>
+          {% if form.errors %}
+            <p class="moats-signup__status moats-signup__status--error" id="MoatsSignupStatus-{{ section.id }}" role="alert">
+              {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
+            </p>
+          {% elsif form.posted_successfully? %}
+            <p class="moats-signup__status" role="status">{{ section.settings.success_message | escape }}</p>
+          {% endif %}
+        {% endform %}
+      {% endif %}
+
+      {% if section.settings.small_print != blank %}
+        <div class="moats-signup__small-print">{{ section.settings.small_print }}</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MOATS email sign up",
+  "class": "moats-signup-section",
+  "disabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "text", "id": "label", "label": "Label", "default": "Email sign up" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "First to know, first in the queue" },
+    { "type": "richtext", "id": "description", "label": "Description", "default": "<p>New drops, restocks and prize draw results. One email when there is something worth saying.</p>" },
+    { "type": "header", "content": "Klaviyo" },
+    {
+      "type": "html",
+      "id": "klaviyo_code",
+      "label": "Klaviyo form code",
+      "info": "Paste the embed code from Klaviyo (Signup forms → your embedded form → Publish), e.g. <div class=\"klaviyo-form-ABC123\"></div>. The Klaviyo app embed must be on in Theme settings → App embeds. Leave empty to use Shopify's built-in sign up below."
+    },
+    { "type": "header", "content": "Built-in sign up", "info": "Used only when there's no Klaviyo code. Subscribers are saved as Shopify customers who accept marketing." },
+    { "type": "text", "id": "placeholder", "label": "Email placeholder", "default": "Email address" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Sign up" },
+    { "type": "text", "id": "success_message", "label": "Success message", "default": "Thanks, you're on the list." },
+    { "type": "header", "content": "Small print" },
+    { "type": "richtext", "id": "small_print", "label": "Small print", "default": "<p>Unsubscribe any time. See our <a href=\"/policies/privacy-policy\" title=\"Privacy policy\">privacy policy</a>.</p>" }
+  ],
+  "presets": [{ "name": "MOATS email sign up" }]
+}
+{% endschema %}

@@ -2117,5 +2117,78 @@
         "default": "equal-width-buttons"
       }
     ]
+  },
+  {
+    "name": "MOATS cart drawer",
+    "settings": [
+      {
+        "type": "text",
+        "id": "moats_cart_title",
+        "label": "Heading",
+        "default": "Your cart"
+      },
+      {
+        "type": "header",
+        "content": "Free delivery progress"
+      },
+      {
+        "type": "number",
+        "id": "moats_free_delivery_threshold",
+        "label": "Free delivery threshold (£)",
+        "default": 40,
+        "info": "Set to 0 to hide the progress bar. Match it to your shipping rates in Settings → Shipping and delivery."
+      },
+      {
+        "type": "text",
+        "id": "moats_free_delivery_remaining",
+        "label": "Message before threshold",
+        "default": "Spend [amount] more for free UK delivery",
+        "info": "[amount] is replaced with the amount left to spend."
+      },
+      {
+        "type": "text",
+        "id": "moats_free_delivery_unlocked",
+        "label": "Message after threshold",
+        "default": "You've unlocked free UK delivery"
+      },
+      {
+        "type": "header",
+        "content": "Summary"
+      },
+      {
+        "type": "text",
+        "id": "moats_cart_subtotal_note",
+        "label": "Subtotal note (desktop)",
+        "default": "Includes an entry into this month's prize draw"
+      },
+      {
+        "type": "text",
+        "id": "moats_cart_subtotal_note_mobile",
+        "label": "Subtotal note (mobile)",
+        "default": "Includes a prize draw entry"
+      },
+      {
+        "type": "text",
+        "id": "moats_cart_added_label",
+        "label": "Just-added badge",
+        "default": "Added"
+      },
+      {
+        "type": "header",
+        "content": "Empty cart"
+      },
+      {
+        "type": "text",
+        "id": "moats_cart_empty_text",
+        "label": "Message",
+        "default": "Your cart is empty."
+      },
+      {
+        "type": "text",
+        "id": "moats_cart_empty_button",
+        "label": "Button label",
+        "default": "Shop all"
+      }
+    ]
   }
 ]

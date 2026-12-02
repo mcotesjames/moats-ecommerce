@@ -1,0 +1,106 @@
+/* Paper "Recent winners" tokens; theme settings supply brand colours and font families. */
+.moats-winners {
+  --moats-winners-surface: #181818;
+  --moats-winners-accent: var(--color-primary-button-background);
+  --moats-winners-on-accent: var(--color-primary-button-text);
+  --moats-winners-muted: rgb(var(--color-foreground-rgb) / 72%);
+  --moats-winners-subtle: rgb(var(--color-foreground-rgb) / 60%);
+  --moats-winners-border: rgb(var(--color-foreground-rgb) / 14%);
+  --moats-winners-gutter: 72px;
+
+  display: block;
+  padding: 0 var(--moats-winners-gutter) 120px;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-body--family);
+  font-synthesis: none;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.moats-winners__inner { display: flex; flex-direction: column; gap: 40px; max-width: 1296px; margin-inline: auto; }
+
+.moats-winners__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-top: 32px;
+  border-top: 1px solid var(--moats-winners-border);
+}
+.moats-winners__title {
+  margin: 0;
+  color: var(--color-foreground);
+  font-family: inherit;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 48px;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+.moats-winners__note { margin: 0; color: var(--moats-winners-muted); font-size: 15px; line-height: 18px; }
+
+.moats-winners__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.moats-winners__card {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 24px;
+  background: var(--moats-winners-surface);
+}
+
+.moats-winners__meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; }
+.moats-winners__date { margin: 0; color: var(--moats-winners-subtle); font-size: 13px; line-height: 16px; }
+.moats-winners__badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 24px;
+  padding-inline: 8px;
+  background: var(--moats-winners-accent);
+  color: var(--moats-winners-on-accent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.moats-winners__details { display: flex; flex-direction: column; gap: 6px; }
+.moats-winners__name {
+  margin: 0;
+  color: var(--color-foreground);
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 36px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.moats-winners__prize { margin: 0; color: var(--moats-winners-muted); font-size: 15px; line-height: 24px; }
+
+@media (min-width: 750px) and (max-width: 1199px) {
+  .moats-winners { --moats-winners-gutter: 40px; padding-bottom: 96px; }
+  .moats-winners__title { font-size: 32px; line-height: 40px; }
+  .moats-winners__name { font-size: 22px; line-height: 28px; }
+}
+
+@media (max-width: 749px) {
+  .moats-winners { --moats-winners-gutter: 20px; padding-bottom: 72px; }
+  .moats-winners__inner { gap: 20px; }
+  .moats-winners__header { padding-top: 24px; }
+  .moats-winners__title { font-size: 28px; line-height: 34px; }
+  .moats-winners__note { color: var(--moats-winners-subtle); font-size: 13px; line-height: 16px; }
+  .moats-winners__list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .moats-winners__card { gap: 16px; padding: 20px; }
+  .moats-winners__details { gap: 4px; }
+  .moats-winners__name { font-size: 22px; line-height: 28px; }
+  .moats-winners__prize { font-size: 14px; line-height: 20px; }
+}

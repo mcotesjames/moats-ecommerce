@@ -34,14 +34,14 @@
             "background_media": "none",
             "video_position": "cover",
             "background_image_position": "cover",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
             "toggle_overlay": false,
             "overlay_color": "#00000026",
             "overlay_style": "solid",
             "gradient_direction": "to top",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
             "open_in_new_tab": false,
             "padding-block-start": 0,
             "padding-block-end": 0,
@@ -134,6 +134,7 @@
         "group_H6VpwJ",
         "email_signup_crihX7"
       ],
+      "disabled": true,
       "name": "t:names.footer",
       "settings": {
         "section_width": "page-width",
@@ -180,19 +181,67 @@
         "footer_policy_list_VCdnpa",
         "social_links_Ew63Kq"
       ],
+      "disabled": true,
       "name": "t:names.utilities",
       "settings": {
         "section_width": "page-width",
         "gap": 24,
+        "background_color": "{{ settings.color_palette.background }}",
         "divider_thickness": 1,
         "divider_color": "{{ settings.color_palette.color2 }}",
-        "background_color": "{{ settings.color_palette.background }}",
         "padding-block-start": 20,
         "padding-block-end": 48
+      }
+    },
+    "moats_footer": {
+      "type": "moats-footer",
+      "blocks": {
+        "col_shop": {
+          "type": "collections",
+          "settings": {
+            "heading": "Shop",
+            "limit": 6
+          }
+        },
+        "col_help": {
+          "type": "menu",
+          "settings": {
+            "heading": "Help",
+            "menu": ""
+          }
+        },
+        "col_show": {
+          "type": "menu",
+          "settings": {
+            "heading": "The show",
+            "menu": ""
+          }
+        }
+      },
+      "block_order": [
+        "col_shop",
+        "col_help",
+        "col_show"
+      ],
+      "name": "MOATS footer",
+      "settings": {
+        "ticker_label": "Next show",
+        "ticker_date": "Saturday 14 December",
+        "ticker_time": "7pm",
+        "ticker_title": "The big interview",
+        "ticker_speed": 40,
+        "description": "Official merch from The Mother of All Talkshows.",
+        "copyright": "The Mother of All Talkshows",
+        "copyright_mobile": "MOATS",
+        "privacy_label": "Privacy",
+        "terms_label": "Terms",
+        "cookies_label": "Cookies",
+        "cookies_link": ""
       }
     }
   },
   "order": [
+    "moats_footer",
     "footer_m9NzUG",
     "footer_utilities_jLGE8U"
   ]

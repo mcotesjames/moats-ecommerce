@@ -1,0 +1,45 @@
+{{ 'moats-featured-products.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'moats-featured-products.js' | asset_url }}" type="module"></script>
+
+<moats-featured-products role="region" class="moats-featured" aria-labelledby="FeaturedTitle-{{ section.id }}">
+  <div class="moats-featured__inner">
+    <div class="moats-featured__header">
+      <h2 id="FeaturedTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.link_label != blank %}
+        <a class="moats-featured__shop-link" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}{% if section.settings.show_count %} {{ collections.all.all_products_count }}{% endif %}</a>
+      {% endif %}
+    </div>
+    <div class="moats-featured__grid">
+      {% for block in section.blocks %}
+        {% if block.settings.product != blank %}
+          {% render 'moats-featured-card', product: block.settings.product, block: block, section_id: section.id %}
+        {% elsif request.design_mode %}
+          <div class="moats-featured__empty" {{ block.shopify_attributes }}>Select a featured product in this block.</div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</moats-featured-products>
+
+{% schema %}
+{
+  "name": "MOATS featured products",
+  "class": "moats-featured-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "max_blocks": 8,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Featured products" },
+    { "type": "text", "id": "link_label", "label": "Shop link label", "default": "Shop all" },
+    { "type": "url", "id": "link", "label": "Shop link", "info": "Uses All products when empty." },
+    { "type": "checkbox", "id": "show_count", "label": "Append total store product count", "default": false }
+  ],
+  "blocks": [{
+    "type": "product", "name": "Featured product", "settings": [
+      { "type": "product", "id": "product", "label": "Product" },
+      { "type": "text", "id": "subtitle", "label": "Subtitle", "info": "Uses the product type when empty." },
+      { "type": "text", "id": "badge", "label": "Badge", "info": "Optional, for example New. Sold out and Sale badges appear automatically." }
+    ]
+  }],
+  "presets": [{ "name": "MOATS featured products", "blocks": [{"type":"product"},{"type":"product"},{"type":"product"},{"type":"product"}] }]
+}
+{% endschema %}
