@@ -1,0 +1,172 @@
+{{ 'moats-footer.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'moats-footer.js' | asset_url }}" type="module"></script>
+
+{% liquid
+  assign show_ticker = false
+  if section.settings.ticker_label != blank or section.settings.ticker_date != blank or section.settings.ticker_title != blank
+    assign show_ticker = true
+  endif
+  assign copyright_name = section.settings.copyright | default: shop.name
+  assign copyright_mobile = section.settings.copyright_mobile | default: copyright_name
+  assign year = 'now' | date: '%Y'
+  # Logo watermark is switched off. To bring it back, set show_watermark to true here,
+  # or restore the "show_watermark" and "watermark_size" settings to the schema and read them instead.
+  assign show_watermark = false
+  assign watermark_size = 960
+  assign watermark_sizes = watermark_size | append: 'px'
+%}
+
+<footer class="moats-footer" style="--moats-footer-surface: {{ settings.color_palette.color3 | default: '#181818' }}; --moats-ticker-duration: {{ section.settings.ticker_speed }}s; --moats-watermark-width: {{ watermark_size }}px;">
+  {% if show_ticker %}
+    <div class="moats-footer__ticker" role="marquee" aria-label="{{ section.settings.ticker_label }} {{ section.settings.ticker_date }} {{ section.settings.ticker_time }} {{ section.settings.ticker_title }}">
+      <div class="moats-footer__ticker-track" aria-hidden="true">
+        {% for half in (1..2) %}
+          <div class="moats-footer__ticker-group">
+            {% for i in (1..4) %}
+              <span class="moats-footer__ticker-item">
+                {% if section.settings.ticker_label != blank %}<strong>{{ section.settings.ticker_label | escape }}</strong>{% endif %}
+                {% if section.settings.ticker_date != blank %}<span>{{ section.settings.ticker_date | escape }}</span>{% endif %}
+                {% if section.settings.ticker_time != blank %}<span>{{ section.settings.ticker_time | escape }}</span>{% endif %}
+                {% if section.settings.ticker_title != blank %}<strong>{{ section.settings.ticker_title | escape }}</strong>{% endif %}
+                <span class="moats-footer__ticker-dot"></span>
+              </span>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="moats-footer__body">
+    {% if show_watermark %}
+      <div class="moats-footer__watermark" aria-hidden="true">
+        {% if settings.logo != blank %}
+          {{ settings.logo | image_url: width: 2400 | image_tag: widths: '800, 1200, 1600, 2400', sizes: watermark_sizes, loading: 'lazy', alt: '' }}
+        {% else %}
+          <img src="{{ 'moats-logo.png' | asset_url }}" width="620" height="384" alt="" loading="lazy">
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="moats-footer__top">
+      <div class="moats-footer__brand">
+        <a class="moats-footer__logo" href="{{ routes.root_url }}" aria-label="{{ 'accessibility.home_logo_alt' | t: store_name: shop.name | escape }}">
+          {% if settings.logo != blank %}
+            {{ settings.logo | image_url: width: 258 | image_tag: widths: '129, 258', sizes: '129px', loading: 'lazy', alt: shop.name }}
+          {% else %}
+            <img src="{{ 'moats-logo-classic.png' | asset_url }}" width="129" height="80" alt="{{ shop.name | escape }}" loading="lazy">
+          {% endif %}
+        </a>
+        {% if section.settings.description != blank %}
+          <p class="moats-footer__description">{{ section.settings.description | escape }}</p>
+        {% endif %}
+      </div>
+
+      {% if section.blocks.size > 0 %}
+        <div class="moats-footer__columns">
+          {% for block in section.blocks %}
+            {% capture links %}
+              {% case block.type %}
+                {% when 'collections' %}
+                  {% assign shown = 0 %}
+                  {% for collection in collections %}
+                    {% if collection.all_products_count > 0 and collection.handle != 'all' and collection.handle != 'frontpage' and shown < block.settings.limit %}
+                      <li><a href="{{ collection.url }}">{{ collection.title | escape }}</a></li>
+                      {% assign shown = shown | plus: 1 %}
+                    {% endif %}
+                  {% endfor %}
+                {% when 'menu' %}
+                  {% for link in block.settings.menu.links %}
+                    <li><a href="{{ link.url }}"{% if link.type == 'http_link' %} target="_blank" rel="noopener"{% endif %}>{{ link.title | escape }}</a></li>
+                  {% endfor %}
+              {% endcase %}
+            {% endcapture %}
+
+            {% if links != blank %}
+              <nav class="moats-footer__column" aria-label="{{ block.settings.heading | escape }}" {{ block.shopify_attributes }}>
+                {% if block.settings.heading != blank %}<p class="moats-footer__heading">{{ block.settings.heading | escape }}</p>{% endif %}
+                <ul class="moats-footer__links" role="list">{{ links }}</ul>
+              </nav>
+            {% elsif request.design_mode %}
+              <div class="moats-footer__column moats-footer__column--empty" {{ block.shopify_attributes }}>
+                {% if block.settings.heading != blank %}<p class="moats-footer__heading">{{ block.settings.heading | escape }}</p>{% endif %}
+                <p>Choose a menu for this column. Create one in Content → Menus.</p>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="moats-footer__bottom">
+      <p class="moats-footer__copyright">
+        <span class="moats-footer__copyright-desktop">© {{ year }} {{ copyright_name | escape }}</span>
+        <span class="moats-footer__copyright-mobile">© {{ year }} {{ copyright_mobile | escape }}</span>
+      </p>
+      <ul class="moats-footer__legal" role="list">
+        {% if shop.privacy_policy and section.settings.privacy_label != blank %}
+          <li><a href="{{ shop.privacy_policy.url }}">{{ section.settings.privacy_label | escape }}</a></li>
+        {% endif %}
+        {% if shop.terms_of_service and section.settings.terms_label != blank %}
+          <li><a href="{{ shop.terms_of_service.url }}">{{ section.settings.terms_label | escape }}</a></li>
+        {% endif %}
+        {% if section.settings.cookies_label != blank %}
+          <li><a href="{{ section.settings.cookies_link | default: shop.privacy_policy.url | default: routes.root_url }}" data-cookie-preferences>{{ section.settings.cookies_label | escape }}</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "MOATS footer",
+  "class": "moats-footer-section",
+  "enabled_on": { "groups": ["footer"] },
+  "max_blocks": 4,
+  "settings": [
+    { "type": "header", "content": "Next show ticker", "info": "Leave the label, date and title empty to hide the ticker." },
+    { "type": "text", "id": "ticker_label", "label": "Label", "default": "Next show" },
+    { "type": "text", "id": "ticker_date", "label": "Date", "default": "Saturday 14 December" },
+    { "type": "text", "id": "ticker_time", "label": "Time", "default": "7pm" },
+    { "type": "text", "id": "ticker_title", "label": "Episode", "default": "The big interview" },
+    { "type": "range", "id": "ticker_speed", "label": "Loop duration", "min": 10, "max": 90, "step": 5, "unit": "s", "default": 40 },
+    { "type": "header", "content": "Brand" },
+    { "type": "text", "id": "description", "label": "Description", "default": "Official merch from The Mother of All Talkshows." },
+    { "type": "header", "content": "Bottom bar" },
+    { "type": "text", "id": "copyright", "label": "Copyright name", "default": "The Mother of All Talkshows", "info": "Uses the store name when empty. The year updates automatically." },
+    { "type": "text", "id": "copyright_mobile", "label": "Copyright name on mobile", "default": "MOATS" },
+    { "type": "text", "id": "privacy_label", "label": "Privacy link label", "default": "Privacy", "info": "Links to the privacy policy in Settings → Policies." },
+    { "type": "text", "id": "terms_label", "label": "Terms link label", "default": "Terms", "info": "Links to the terms of service in Settings → Policies." },
+    { "type": "text", "id": "cookies_label", "label": "Cookies link label", "default": "Cookies", "info": "Opens Shopify's cookie preferences when the cookie banner is on." },
+    { "type": "url", "id": "cookies_link", "label": "Cookies link fallback", "info": "Used if cookie preferences aren't available. Uses the privacy policy when empty." }
+  ],
+  "blocks": [
+    {
+      "type": "collections",
+      "name": "Collections column",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Shop" },
+        { "type": "range", "id": "limit", "label": "Maximum collections", "min": 2, "max": 10, "step": 1, "default": 6 },
+        { "type": "paragraph", "content": "Lists your published collections that have products." }
+      ]
+    },
+    {
+      "type": "menu",
+      "name": "Menu column",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Help" },
+        { "type": "link_list", "id": "menu", "label": "Menu" }
+      ]
+    }
+  ],
+  "presets": [{
+    "name": "MOATS footer",
+    "blocks": [
+      { "type": "collections", "settings": { "heading": "Shop" } },
+      { "type": "menu", "settings": { "heading": "Help" } },
+      { "type": "menu", "settings": { "heading": "The show" } }
+    ]
+  }]
+}
+{% endschema %}

@@ -1,0 +1,75 @@
+{{ 'moats-why-it-matters.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign has_statement = false
+  if section.settings.statement != blank
+    assign has_statement = true
+  endif
+%}
+
+<section
+  class="moats-why"
+  {% if has_statement %}aria-labelledby="MoatsWhyTitle-{{ section.id }}"{% elsif section.settings.label != blank %}aria-label="{{ section.settings.label | escape }}"{% endif %}
+  style="--moats-why-surface: {{ settings.color_palette.color3 | default: '#181818' }};"
+>
+  <div class="moats-why__inner">
+    <div class="moats-why__lead">
+      {% if section.settings.label != blank %}
+        <p class="moats-why__label">{{ section.settings.label | escape }}</p>
+      {% endif %}
+      {% if has_statement %}
+        <h2 class="moats-why__statement" id="MoatsWhyTitle-{{ section.id }}">{{ section.settings.statement }}</h2>
+      {% endif %}
+    </div>
+
+    {% if section.blocks.size > 0 %}
+      <ul class="moats-why__points" role="list">
+        {% for block in section.blocks %}
+          <li class="moats-why__point" {{ block.shopify_attributes }}>
+            {% if block.settings.title != blank %}
+              <h3 class="moats-why__point-title">{{ block.settings.title | escape }}</h3>
+            {% endif %}
+            {% if block.settings.text != blank %}
+              <p class="moats-why__point-text">{{ block.settings.text | escape }}</p>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MOATS why it matters",
+  "class": "moats-why-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "max_blocks": 4,
+  "settings": [
+    { "type": "text", "id": "label", "label": "Label", "default": "Why it matters" },
+    {
+      "type": "inline_richtext",
+      "id": "statement",
+      "label": "Statement",
+      "info": "Italicise words to highlight them in the accent colour.",
+      "default": "Every order helps keep the show <em>on air</em> and answerable to nobody but its audience."
+    }
+  ],
+  "blocks": [{
+    "type": "point",
+    "name": "Point",
+    "settings": [
+      { "type": "text", "id": "title", "label": "Heading", "default": "Funds the show" },
+      { "type": "textarea", "id": "text", "label": "Text", "default": "Proceeds go back into making each episode." }
+    ]
+  }],
+  "presets": [{
+    "name": "MOATS why it matters",
+    "blocks": [
+      { "type": "point", "settings": { "title": "Funds the show", "text": "Proceeds go back into making each episode." } },
+      { "type": "point", "settings": { "title": "Made to last", "text": "Heavyweight cotton and prints that hold up in the wash." } },
+      { "type": "point", "settings": { "title": "Spreads the word", "text": "Every tee and mug starts a conversation somewhere new." } }
+    ]
+  }]
+}
+{% endschema %}

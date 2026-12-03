@@ -1,0 +1,7 @@
+/* Shopify's native cookie banner (styled in Settings → Customer privacy). It sits on the bottom edge,
+   so only the top and sides get the MOATS grey outline (--color-border-strong in the design). */
+#shopify-pc__banner.shopify-pc__banner__dialog {
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-bottom: 0;
+  border-radius: 0;
+}

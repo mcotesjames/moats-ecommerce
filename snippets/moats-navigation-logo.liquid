@@ -1,0 +1,12 @@
+{% doc %}
+  Navigation logo, using the merchant's logo or the classic two-colour MOATS logo.
+
+  @param {boolean} [invert] - Inverts the logo's colours so a light logo reads on a light bar.
+{% enddoc %}
+<a class="moats-nav__logo{% if invert %} moats-nav__logo--invert{% endif %}" href="{{ routes.root_url }}" aria-label="{{ 'accessibility.home_logo_alt' | t: store_name: shop.name | escape }}">
+  {% if settings.logo != blank %}
+    {{ settings.logo | image_url: width: 308 | image_tag: widths: '77, 154, 308', sizes: '77px', loading: 'eager', alt: shop.name }}
+  {% else %}
+    <img src="{{ 'moats-logo-classic.png' | asset_url }}" width="77" height="48" alt="{{ shop.name | escape }}" loading="eager">
+  {% endif %}
+</a>

@@ -1,0 +1,201 @@
+/* Paper navigation: 1440px desktop and 390px mobile artboards. */
+.moats-header-section:has([data-sticky]) {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+#header-group:has(.moats-nav[data-sticky]) {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.moats-nav {
+  --moats-nav-accent: var(--color-primary-button-background);
+  --moats-nav-on-accent: var(--color-primary-button-text);
+  --moats-nav-muted: rgb(var(--color-foreground-rgb) / 72%);
+  --moats-nav-subtle: rgb(var(--color-foreground-rgb) / 60%);
+  --moats-nav-border: rgb(var(--color-foreground-rgb) / 14%);
+  --moats-nav-gutter: 72px;
+  display: block;
+  color: var(--color-foreground);
+  background: var(--moats-nav-bar-background, var(--color-primary-button-background));
+  font-family: var(--font-body--family);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.moats-nav *, .moats-nav *::before, .moats-nav *::after { box-sizing: border-box; }
+.moats-nav [hidden] { display: none !important; }
+.moats-nav a { text-decoration: none; color: inherit; }
+.moats-nav button { color: inherit; font: inherit; cursor: pointer; }
+.moats-nav :is(a, button):focus-visible { outline: 2px solid var(--moats-nav-accent); outline-offset: 4px; }
+.moats-nav svg { flex-shrink: 0; }
+
+.moats-nav__announcement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 20px;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  text-align: center;
+}
+.moats-nav__announcement-mobile { display: none; }
+/* The main bar sits on a light background (brand yellow by default), so its text, icons and focus rings are dark. */
+.moats-nav > .moats-nav__bar,
+.moats-nav__dialog-bar {
+  --moats-nav-ink-rgb: 0 0 0;
+  --moats-nav-accent: rgb(var(--moats-nav-ink-rgb));
+  --moats-nav-muted: rgb(var(--moats-nav-ink-rgb) / 72%);
+  --moats-nav-border: rgb(var(--moats-nav-ink-rgb) / 14%);
+  --color-foreground: rgb(var(--moats-nav-ink-rgb));
+  color: rgb(var(--moats-nav-ink-rgb));
+}
+.moats-nav__dialog-bar { max-width: none; background: var(--moats-nav-bar-background, var(--color-primary-button-background)); }
+.moats-nav__logo--invert img { filter: invert(1); }
+.moats-nav__bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  min-height: 88px;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--moats-nav-gutter);
+}
+.moats-nav__logo { display: flex; align-items: center; justify-self: start; flex-shrink: 0; }
+.moats-nav__logo img { display: block; width: 77px; height: 48px; object-fit: contain; }
+.moats-nav__desktop ul { display: flex; align-items: center; gap: 40px; list-style: none; margin: 0; padding: 0; }
+.moats-nav .moats-nav__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--moats-nav-muted);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+.moats-nav .moats-nav__link:is(:hover, [aria-current]) { color: var(--color-foreground); }
+.moats-nav__actions { display: flex; align-items: center; justify-self: end; gap: 20px; }
+.moats-nav__cart { display: flex; align-items: center; min-height: 44px; padding: 0; }
+.moats-nav__cart-icon { display: flex; align-items: center; gap: 0; font-size: 15px; font-weight: 500; line-height: 18px; }
+.moats-nav__cart-icon > svg { margin-inline-end: 10px; }
+.moats-nav__cart-count::before { content: '('; }
+.moats-nav__cart-count::after { content: ')'; }
+.moats-nav__toggle { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 10px; }
+.moats-nav__dialog:not([open]) { display: none; }
+.moats-nav__dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: env(safe-area-inset-top, 0px) 0 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-body--family);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.moats-nav__dialog[open] { display: flex; flex-direction: column; }
+.moats-nav__dialog::backdrop { background: var(--color-background); }
+.moats-nav__dialog-bar { flex-shrink: 0; width: 100%; border-bottom: 1px solid var(--moats-nav-border); }
+.moats-nav__mobile { flex: 1 0 auto; }
+.moats-nav__main-links { padding: 8px var(--moats-nav-gutter) 0; margin: 0; list-style: none; }
+.moats-nav__main-links > li { border-bottom: 1px solid var(--moats-nav-border); }
+.moats-nav .moats-nav__mobile-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 22px 0;
+  font-family: var(--font-accent--family);
+  font-weight: 300;
+  font-size: 44px;
+  letter-spacing: -0.035em;
+  line-height: 48px;
+  text-align: start;
+}
+.moats-nav__mobile-link svg { color: var(--moats-nav-accent); }
+.moats-nav__back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 var(--moats-nav-gutter);
+  border-bottom: 1px solid var(--moats-nav-border);
+  color: var(--moats-nav-muted) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+.moats-nav__categories { padding: 20px var(--moats-nav-gutter) 0; }
+.moats-nav__submenu-title {
+  margin: 0;
+  padding-bottom: 16px;
+  font-family: var(--font-accent--family);
+  font-size: 44px;
+  font-weight: 300;
+  line-height: 48px;
+  letter-spacing: -0.035em;
+  text-transform: none;
+}
+.moats-nav__category {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid var(--moats-nav-border);
+  padding-block: 16px;
+  font-size: 24px;
+  line-height: 32px;
+}
+.moats-nav__category-count { color: var(--moats-nav-subtle); font-size: 13px; line-height: 16px; }
+.moats-nav__nested-link { padding-inline-start: 16px; }
+.moats-nav__nested-link .moats-nav__category { font-size: 18px; line-height: 26px; }
+.moats-nav__footer { display: flex; flex-direction: column; gap: 20px; padding: 24px var(--moats-nav-gutter) max(40px, env(safe-area-inset-bottom, 0px)); }
+.moats-nav__utility { display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--moats-nav-muted); font-size: 15px; line-height: 18px; }
+.moats-nav__utility a { display: flex; align-items: center; min-height: 44px; }
+.moats-nav .moats-nav__shop-all { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px; background: var(--moats-nav-accent); color: var(--moats-nav-on-accent); font-size: 15px; font-weight: 500; line-height: 18px; white-space: pre-wrap; }
+.moats-nav .moats-nav__shop-all:focus-visible { outline-offset: -4px; outline-color: currentColor; }
+.moats-nav__mobile :is(a, button):hover { color: var(--moats-nav-accent); }
+
+@media (min-width: 750px) and (max-width: 1100px) {
+  .moats-nav { --moats-nav-gutter: 40px; }
+  .moats-nav__desktop ul { gap: 24px; }
+}
+@media (max-width: 749px) {
+  .moats-nav { --moats-nav-gutter: 20px; }
+  .moats-nav__announcement { min-height: 36px; padding-block: 10px; flex-shrink: 0; }
+  .moats-nav__announcement-desktop { display: none; }
+  .moats-nav__announcement-mobile { display: inline; }
+  .moats-nav__bar { display: flex; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .moats-nav__logo img { width: 61px; height: 38px; }
+  .moats-nav__desktop { display: none; }
+  .moats-nav__toggle { display: flex; margin-inline-end: -10px; }
+  .moats-nav__cart { min-width: 44px; }
+  .moats-nav__cart-icon { font-size: 14px; }
+  .moats-nav__cart-icon > svg { margin-inline-end: 6px; }
+  .moats-nav__cart-label { display: none; }
+  .moats-nav__cart-count::before, .moats-nav__cart-count::after { content: none; }
+  /* Before JS loads, keep the navigation links available below the header. */
+  .moats-nav:not([data-ready]) .moats-nav__desktop { display: block; order: 3; flex-basis: 100%; }
+  .moats-nav:not([data-ready]) > .moats-nav__bar { flex-wrap: wrap; padding-block: 12px; }
+  .moats-nav:not([data-ready]) .moats-nav__desktop ul { flex-wrap: wrap; gap: 8px 24px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .moats-nav__dialog[open] { animation: moats-nav-enter 180ms ease-out; }
+  @keyframes moats-nav-enter { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+}

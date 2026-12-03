@@ -12,7 +12,16 @@
   {% content_for 'blocks', closest.product: product %}
 {% endcapture %}
 
-{% render 'product-card', children: children, product: product, product_view_context: product_view_context %}
+{%- comment -%}
+  MOATS: every product grid uses the MOATS card (snippets/moats-product-card.liquid), so this block's
+  nested blocks only show for the editor's empty placeholder card.
+{%- endcomment -%}
+{% if product != blank %}
+  {%- assign card_id = block.id | append: '-' | append: product.id -%}
+  {% render 'moats-product-card', product: product, section_id: section.id, card_id: card_id %}
+{% else %}
+  {% render 'product-card', children: children, product: product, product_view_context: product_view_context %}
+{% endif %}
 {% render 'quantity-selector-styles' %}
 {% render 'buy-buttons-styles' %}
 {% render 'gift-card-recipient-form-styles' %}

@@ -1,0 +1,104 @@
+/* MOATS product card (snippets/moats-product-card.liquid). Used by every product grid: home, collections,
+   recommendations, search and Horizon's product-card block. Loaded on every page from layout/theme.liquid. */
+.product-card:has(.moats-card) {
+  --moats-card-accent: var(--color-primary-button-background);
+  --moats-card-on-accent: var(--color-primary-button-text);
+  --moats-card-subtle: rgb(var(--color-foreground-rgb) / 60%);
+  --moats-card-border: rgb(var(--color-foreground-rgb) / 28%);
+  --moats-card-gap: 16px;
+  display: block;
+  min-width: 0;
+  height: 100%;
+  color: var(--color-foreground);
+  font-family: var(--font-body--family);
+}
+/* The card has its own image and title links, so Horizon's full-card overlay link isn't used. */
+.product-card:has(.moats-card) > .product-card__link { display: none; }
+.product-card__content:has(> .moats-card) { display: flex; flex-direction: column; align-items: stretch; gap: var(--moats-card-gap); height: 100%; padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+.moats-card { display: contents; }
+.moats-card [hidden] { display: none !important; }
+
+/* Image */
+.moats-card__media { position: relative; }
+.moats-card__image-link { position: relative; display: block; width: 100%; aspect-ratio: 312 / 400; overflow: hidden; background: rgb(var(--color-foreground-rgb) / 6%); }
+.moats-card__image { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+/* Cut-out PNGs from the card image metafields sit whole on the theme's cut-out background. */
+.moats-card__image-link--cutout { background: var(--moats-card-cutout-bg, #181818); }
+.moats-card__image-link--cutout .moats-card__image { object-fit: contain; }
+/* Hover image: crossfades in over the cut-out on devices with a real pointer. */
+.moats-card__image--hover { opacity: 0; }
+@media (hover: hover) {
+  .moats-card__image { transition: opacity 250ms ease; }
+  .moats-card__media:hover .moats-card__image--hover,
+  .moats-card__image-link:focus-visible .moats-card__image--hover { opacity: 1; }
+  .moats-card__media:hover .moats-card__image:not(.moats-card__image--hover):has(+ .moats-card__image--hover),
+  .moats-card__image-link:focus-visible .moats-card__image:not(.moats-card__image--hover):has(+ .moats-card__image--hover) { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moats-card__image { transition: none; }
+}
+.moats-card__badge { position: absolute; top: 16px; inset-inline-start: 16px; max-width: calc(100% - 32px); padding: 4px 8px; background: var(--moats-card-accent); color: var(--moats-card-on-accent); font-size: 12px; font-weight: 500; line-height: 16px; }
+
+/* Colour swatches: a frosted glass bar over the bottom of the product photo */
+.moats-card__swatches {
+  position: absolute;
+  inset-inline-end: 12px;
+  bottom: 12px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - 24px);
+  padding: 4px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  background: rgb(18 18 18 / 32%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+.moats-card__swatch { position: relative; display: flex; flex: 0 0 auto; width: 28px; height: 28px; padding: 4px; border: 1px solid transparent; border-radius: 0; background: transparent; cursor: pointer; }
+.moats-card__swatch-chip { display: block; width: 100%; height: 100%; background-position: center; background-size: cover; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 35%); }
+.moats-card__swatch:hover { border-color: rgb(255 255 255 / 50%); }
+.moats-card__swatch[aria-pressed='true'] { border-color: #fff; }
+/* Bigger tap area without changing the visible size */
+.moats-card__swatch::before { content: ''; position: absolute; inset: -8px -1px; }
+.moats-card__swatch[data-unavailable] .moats-card__swatch-chip { opacity: 0.45; }
+.moats-card__swatch-more { padding: 0 6px 0 4px; color: #fff; font-size: 12px; font-weight: 500; line-height: 28px; text-decoration: none; white-space: nowrap; }
+.moats-card__swatch-more:hover { text-decoration: underline; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .moats-card__swatches { background: rgb(18 18 18 / 78%); }
+}
+
+/* Details */
+.moats-card__details { min-height: var(--moats-featured-details-height, 0px); display: grid; align-content: start; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 4px; }
+.moats-card__details h3 { margin: 0; font-family: inherit; font-size: 18px; font-weight: 500; line-height: 24px; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
+.moats-card__details h3 a { color: inherit; text-decoration: none; }
+.moats-card__price { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px; font-size: 15px; line-height: 24px; }
+.moats-card__price .price { font-weight: 400; }
+.moats-card__subtitle { grid-column: 1 / -1; margin: 0; color: var(--moats-card-subtle); font-size: 13px; line-height: 20px; }
+
+/* Add to cart (single-version products only) */
+.moats-card moats-card-quick-add, .moats-card product-form-component, .moats-card form { display: block; }
+.moats-card__add { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; padding: 10px 8px; border: 1px solid var(--moats-card-border); border-radius: 0; background: transparent; color: inherit; font-family: inherit; font-size: 15px; font-weight: 500; line-height: 18px; text-align: center; text-decoration: none; cursor: pointer; }
+.moats-card__add svg { flex-shrink: 0; }
+.moats-card__add:not(:disabled):hover { border-color: var(--moats-card-accent); }
+.moats-card__add:disabled { color: var(--moats-card-subtle); cursor: not-allowed; }
+.moats-card__add[aria-busy='true'] { cursor: wait; }
+.moats-card [data-added] .moats-card__add { border-color: var(--moats-card-accent); background: var(--moats-card-accent); color: var(--moats-card-on-accent); }
+.moats-card [data-added] .moats-card__add svg { display: none; }
+.moats-card [data-added] .moats-card__add::before { content: ''; width: 7px; height: 12px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.moats-card__error { margin: 8px 0 0; font-size: 13px; line-height: 20px; }
+
+.moats-card :is(a, button):focus-visible { outline: 2px solid var(--moats-card-accent); outline-offset: 3px; }
+.moats-card .moats-card__swatch:focus-visible { outline-offset: 0; }
+
+@media (max-width: 749px) {
+  .product-card:has(.moats-card) { --moats-card-gap: 12px; }
+  .moats-card__swatches { inset-inline-end: 6px; bottom: 6px; max-width: calc(100% - 12px); padding: 3px; gap: 0; }
+  .moats-card__swatch { width: 22px; height: 22px; padding: 3px; }
+  .moats-card__swatch-more { padding-inline: 3px 4px; font-size: 11px; line-height: 22px; }
+  .moats-card__details { column-gap: 8px; row-gap: 2px; }
+  .moats-card__details h3 { font-size: 15px; line-height: 22px; }
+  .moats-card__price { line-height: 22px; }
+  .moats-card__add { gap: 8px; min-height: 44px; font-size: 14px; }
+  .moats-card__add svg { width: 18px; height: 18px; }
+}

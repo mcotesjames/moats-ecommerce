@@ -1,0 +1,263 @@
+{% doc %}
+  MOATS cart page contents (Paper "Cart page"): header, line items, prize note and order summary.
+  Rendered inside Horizon's <cart-items-component>, so quantity changes, removal, discounts and
+  re-rendering keep using Horizon's cart logic. Free delivery messaging only appears when the
+  theme setting "Free delivery threshold" is above 0.
+
+  @param {object} cart_settings - The section's settings.
+  @param {string} section_id - The section ID, for the discount component.
+  @param {boolean} [force_empty] - Renders the empty state, used for the empty-cart template.
+{% enddoc %}
+
+{%- liquid
+  assign is_empty = false
+  if cart.empty? or force_empty
+    assign is_empty = true
+  endif
+  assign item_count = cart.item_count
+  if force_empty
+    assign item_count = 0
+  endif
+  assign shop_url = cart_settings.continue_link | default: routes.all_products_collection_url
+-%}
+
+<div class="moats-cartpage__inner">
+  <nav class="moats-cartpage__breadcrumb" aria-label="Breadcrumb">
+    <ol role="list">
+      <li><a href="{{ routes.root_url }}">Home</a></li>
+      <li><span aria-current="page">Cart</span></li>
+    </ol>
+  </nav>
+
+  <div class="moats-cartpage__header">
+    <h1 class="moats-cartpage__title">
+      {{ cart_settings.heading | default: 'Your cart' | escape }}
+      <span class="moats-cartpage__count">{{ item_count }} {% if item_count == 1 %}item{% else %}items{% endif %}</span>
+    </h1>
+    {% unless is_empty %}<a class="moats-cartpage__link moats-cartpage__link--header" href="{{ shop_url }}">{{ cart_settings.continue_label | escape }}</a>{% endunless %}
+  </div>
+
+  {%- if is_empty -%}
+    <div class="moats-cartpage__empty">
+      <p>{{ settings.moats_cart_empty_text | default: 'Your cart is empty.' | escape }}</p>
+      <a class="moats-cartpage__button moats-cartpage__button--primary" href="{{ shop_url }}">{{ settings.moats_cart_empty_button | default: 'Shop all' | escape }}</a>
+    </div>
+  {%- else -%}
+    {%- liquid
+      assign threshold = settings.moats_free_delivery_threshold | default: 0 | times: 100
+      assign free_delivery = false
+      if threshold > 0
+        assign remaining = threshold | minus: cart.total_price
+        assign progress = cart.total_price | times: 100 | divided_by: threshold
+        if progress > 100
+          assign progress = 100
+        endif
+        if remaining <= 0
+          assign free_delivery = true
+        endif
+      endif
+
+      if settings.currency_code_enabled_cart_items
+        assign total_price = cart.total_price | money_with_currency
+      else
+        assign total_price = cart.total_price | money
+      endif
+    -%}
+
+    <span class="visually-hidden" ref="cartItemCount" aria-hidden="true">{{- cart.item_count -}}</span>
+
+    <div class="moats-cartpage__layout">
+      <div class="moats-cartpage__main">
+        <form action="{{ routes.cart_url }}" class="moats-cartpage__form" id="cart-form" method="post" on:submit="/holdCheckoutForQuantitySave">
+          <ul class="moats-cartpage__items" role="list" aria-label="{{ 'accessibility.cart' | t }}">
+            {% for item in cart.items %}
+              {%- liquid
+                assign line = item.index | plus: 1
+                assign can_update_quantity = item.instructions.can_update_quantity | default: true, allow_false: true
+                assign can_remove = item.instructions.can_remove | default: true, allow_false: true
+                if settings.currency_code_enabled_cart_items
+                  assign price = item.final_line_price | money_with_currency
+                  assign compare_price = item.original_line_price | money_with_currency
+                else
+                  assign price = item.final_line_price | money
+                  assign compare_price = item.original_line_price | money
+                endif
+
+                assign variant_parts = ''
+                unless item.product.has_only_default_variant
+                  for option in item.options_with_values
+                    assign option_name = option.name | downcase
+                    if option_name contains 'size'
+                      assign part = option.name | append: ' ' | append: option.value
+                    else
+                      assign part = option.value
+                    endif
+                    if variant_parts == ''
+                      assign variant_parts = part
+                    else
+                      assign variant_parts = variant_parts | append: ' · ' | append: part
+                    endif
+                  endfor
+                endunless
+              -%}
+              <li
+                id="CartPageItem-{{ item.key }}"
+                class="moats-cartpage__item{% if item.parent_relationship.parent != null %} moats-cartpage__item--nested{% endif %}"
+                ref="cartItemRows[]"
+                data-key="{{ item.key }}"
+                data-parent-key="{{ item.parent_relationship.parent.key }}"
+                data-variant-id="{{ item.variant_id }}"
+                data-quantity="{{ item.quantity }}"
+              >
+                <a class="moats-cartpage__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                  {%- if item.image -%}
+                    {{ item.image | image_url: width: 360 | image_tag: widths: '120, 240, 360', sizes: '(min-width: 750px) 120px, 88px', loading: 'lazy', alt: '', class: 'moats-cartpage__image' }}
+                  {%- else -%}
+                    <span class="moats-cartpage__placeholder">Photo</span>
+                  {%- endif -%}
+                </a>
+
+                <div class="moats-cartpage__body">
+                  <div class="moats-cartpage__top">
+                    <div class="moats-cartpage__info">
+                      <p class="moats-cartpage__name"><a href="{{ item.url }}">{{ item.product.title | escape }}</a></p>
+                      {% if variant_parts != '' %}<p class="moats-cartpage__variant">{{ variant_parts | escape }}</p>{% endif %}
+                      {% if item.selling_plan_allocation %}<p class="moats-cartpage__variant">{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>{% endif %}
+                      {%- for property in item.properties -%}
+                        {%- assign first_char = property.first | slice: 0 -%}
+                        {%- if property.last != blank and first_char != '_' -%}
+                          <p class="moats-cartpage__variant">{{ property.first | escape }}: {{ property.last | escape }}</p>
+                        {%- endif -%}
+                      {%- endfor -%}
+                      {%- for discount in item.line_level_discount_allocations -%}
+                        <p class="moats-cartpage__variant moats-cartpage__variant--discount">{{ discount.discount_application.title | escape }} (−{{ discount.amount | money }})</p>
+                      {%- endfor -%}
+                    </div>
+                    <div class="moats-cartpage__price">
+                      {% if item.original_line_price > item.final_line_price %}
+                        <s class="moats-cartpage__compare"><span class="visually-hidden">{{ 'content.price_regular' | t }}</span>{{ compare_price }}</s>
+                      {% endif %}
+                      <text-component value="{{ price | strip_html }}"><bdi>{{ price }}</bdi></text-component>
+                    </div>
+                  </div>
+
+                  <div class="moats-cartpage__actions">
+                    {% render 'quantity-selector',
+                      product: item.product,
+                      variant: item.variant,
+                      in_cart_quantity: item.quantity,
+                      line_index: item.index,
+                      class: 'moats-cartpage__quantity',
+                      can_update_quantity: can_update_quantity
+                    %}
+                    <button
+                      class="moats-cartpage__remove"
+                      type="button"
+                      on:click="/onLineItemRemove/{{ line }}"
+                      aria-label="{{ 'accessibility.remove_item' | t: title: item.title | escape }}"
+                      {% unless can_remove %}hidden{% endunless %}
+                    >Remove</button>
+                  </div>
+
+                  <div class="moats-cartpage__error hidden" ref="cartItemErrorContainer-{{ line }}">
+                    <p class="moats-cartpage__error-text" role="alert" ref="cartItemError-{{ line }}"></p>
+                  </div>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        </form>
+
+        {% if cart_settings.prize_note != blank %}
+          <div class="moats-cartpage__prize">
+            <p>{{ cart_settings.prize_note | escape }}</p>
+            {% if cart_settings.prize_link != blank and cart_settings.prize_link_label != blank %}
+              <a class="moats-cartpage__link" href="{{ cart_settings.prize_link }}">{{ cart_settings.prize_link_label | escape }}</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      <aside class="moats-cartpage__summary" aria-labelledby="CartSummary-{{ section_id }}">
+        <h2 class="moats-cartpage__summary-title" id="CartSummary-{{ section_id }}">{{ cart_settings.summary_heading | escape }}</h2>
+
+        {% if threshold > 0 %}
+          <div class="moats-cartpage__delivery">
+            <p>
+              {%- if free_delivery -%}
+                {{ settings.moats_free_delivery_unlocked | escape }}
+              {%- else -%}
+                {%- assign remaining_money = remaining | money_without_trailing_zeros -%}
+                {{ settings.moats_free_delivery_remaining | escape | replace: '[amount]', remaining_money }}
+              {%- endif -%}
+            </p>
+            <div class="moats-cartpage__progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress }}" aria-label="Free delivery progress">
+              <span style="--moats-progress: {{ progress | divided_by: 100.0 }};"></span>
+            </div>
+          </div>
+        {% endif %}
+
+        <dl class="moats-cartpage__totals">
+          <div><dt>Subtotal</dt><dd>{{ cart.items_subtotal_price | money }}</dd></div>
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <div class="moats-cartpage__totals-discount"><dt>{{ discount.title | escape }}</dt><dd>−{{ discount.total_allocated_amount | money }}</dd></div>
+          {%- endfor -%}
+          <div><dt>{{ cart_settings.delivery_label | escape }}</dt><dd>{% if free_delivery %}Free{% else %}{{ cart_settings.delivery_pending | escape }}{% endif %}</dd></div>
+        </dl>
+
+        {%- if settings.show_add_discount_code -%}
+          {%- liquid
+            assign discount_codes = cart.cart_level_discount_applications | where: 'type', 'discount_code' | map: 'title'
+            for item in cart.items
+              for allocation in item.line_level_discount_allocations
+                if allocation.discount_application.type == 'discount_code'
+                  assign discount_codes = item.line_level_discount_allocations | slice: forloop.index0 | map: 'discount_application' | map: 'title' | concat: discount_codes
+                endif
+              endfor
+            endfor
+            assign discount_codes = discount_codes | uniq
+          -%}
+          <cart-discount-component class="moats-cartpage__discount" data-section-id="{{ section_id }}">
+            <form class="moats-cartpage__discount-form" on:submit="/applyDiscount" onsubmit="return false;">
+              <label for="CartDiscount-{{ section_id }}" class="visually-hidden">{{ 'accessibility.discount' | t }}</label>
+              <input id="CartDiscount-{{ section_id }}" type="text" name="discount" placeholder="{{ 'content.discount_code' | t }}" autocomplete="off" required data-skip-node-update>
+              <button type="submit">{{ 'actions.apply' | t }}</button>
+            </form>
+            <div class="moats-cartpage__discount-error hidden" role="alert" ref="cartDiscountError">
+              <small class="hidden" ref="cartDiscountErrorDiscountCode">{{ 'content.discount_code_error' | t: code: 'test' }}</small>
+              <small class="hidden" ref="cartDiscountErrorShipping">{{ 'content.shipping_discount_error' | t }}</small>
+            </div>
+            {% if discount_codes.size > 0 %}
+              <ul class="moats-cartpage__codes" role="list">
+                {% for discount_code in discount_codes %}
+                  <li class="moats-cartpage__code" data-discount-code="{{ discount_code }}" aria-label="{{ 'accessibility.discount_applied' | t: code: discount_code }}">
+                    <bdi>{{ discount_code }}</bdi>
+                    <button type="button" on:click="/removeDiscount" aria-label="{{ 'actions.remove_discount' | t: code: discount_code }}">
+                      <svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                    </button>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </cart-discount-component>
+        {%- endif -%}
+
+        <div class="moats-cartpage__total" role="status">
+          <span>Total</span>
+          <text-component ref="cartTotal" value="{{ total_price | strip_html }}" data-cart-subtotal><bdi>{{ total_price }}</bdi></text-component>
+        </div>
+
+        <button class="moats-cartpage__button moats-cartpage__button--primary" type="submit" name="checkout" form="cart-form">{{ cart_settings.checkout_label | escape }}</button>
+
+        {% if cart_settings.small_print != blank %}
+          <p class="moats-cartpage__small-print">
+            <span class="moats-cartpage__desktop-only">{{ cart_settings.small_print | escape }}</span>
+            <span class="moats-cartpage__mobile-only">{{ cart_settings.small_print_mobile | default: cart_settings.small_print | escape }}</span>
+          </p>
+        {% endif %}
+      </aside>
+    </div>
+
+    <a class="moats-cartpage__link moats-cartpage__link--footer" href="{{ shop_url }}">{{ cart_settings.continue_label | escape }}</a>
+  {%- endif -%}
+</div>

@@ -1,0 +1,142 @@
+/* Paper "This month's prize" tokens; theme settings supply brand colours and font families. */
+.moats-prize {
+  --moats-prize-surface: #181818;
+  --moats-prize-accent: var(--color-primary-button-background);
+  --moats-prize-on-accent: var(--color-primary-button-text);
+  --moats-prize-muted: rgb(var(--color-foreground-rgb) / 72%);
+  --moats-prize-position: 50% 50%;
+  --moats-prize-gutter: 72px;
+
+  display: block;
+  padding: 120px var(--moats-prize-gutter) 96px;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-body--family);
+  font-synthesis: none;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.moats-prize__card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 613px;
+  max-width: 1296px;
+  margin-inline: auto;
+  background: var(--moats-prize-surface);
+}
+
+.moats-prize__media { position: relative; min-height: 0; overflow: hidden; }
+.moats-prize__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--moats-prize-position);
+}
+
+.moats-prize__content {
+  display: flex;
+  flex-direction: column;
+  padding: 40px 56px 48px;
+}
+
+.moats-prize__label {
+  margin: 0;
+  padding-bottom: 10px;
+  color: var(--moats-prize-muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.moats-prize__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+.moats-prize__copy { display: flex; flex-direction: column; gap: 24px; }
+
+.moats-prize__title {
+  margin: 0;
+  color: var(--color-foreground);
+  font-family: inherit;
+  font-size: 64px;
+  font-weight: 300;
+  line-height: 68px;
+  letter-spacing: -0.035em;
+  text-transform: none;
+}
+.moats-prize__title :is(em, i) { color: var(--moats-prize-accent); font-style: normal; }
+
+.moats-prize__description {
+  max-width: 500px;
+  color: var(--moats-prize-muted);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 26px;
+}
+.moats-prize__description > * { margin: 0; }
+.moats-prize__description > * + * { margin-top: 12px; }
+
+.moats-prize__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
+
+.moats-prize__button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 12px 28px;
+  background: var(--moats-prize-accent);
+  color: var(--moats-prize-on-accent);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.moats-prize__button:hover {
+  background: var(--color-primary-button-hover-background);
+  color: var(--color-primary-button-hover-text);
+}
+
+.moats-prize__link {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--moats-prize-accent);
+  color: var(--color-foreground);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+  text-decoration: none;
+}
+.moats-prize__link:hover { color: var(--moats-prize-accent); }
+
+.moats-prize :is(a):focus-visible { outline: 2px solid var(--color-foreground); outline-offset: 4px; }
+
+@media (min-width: 750px) and (max-width: 1199px) {
+  .moats-prize { --moats-prize-gutter: 40px; padding-top: 96px; padding-bottom: 72px; }
+  .moats-prize__card { min-height: 520px; }
+  .moats-prize__content { padding: 32px 32px 40px; }
+  .moats-prize__title { font-size: 44px; line-height: 50px; }
+}
+
+@media (max-width: 749px) {
+  .moats-prize { --moats-prize-gutter: 20px; padding-top: 72px; padding-bottom: 48px; }
+  .moats-prize__card { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .moats-prize__media { aspect-ratio: 1; }
+  .moats-prize__content { gap: 20px; padding: 24px 20px 28px; }
+  .moats-prize__label { padding-bottom: 0; }
+  .moats-prize__body, .moats-prize__copy { gap: 20px; }
+  .moats-prize__title { font-size: 36px; line-height: 40px; letter-spacing: 0; }
+  .moats-prize__description { font-size: 15px; line-height: 24px; }
+  .moats-prize__actions { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .moats-prize__button { align-self: stretch; }
+  .moats-prize__link { padding-bottom: 3px; }
+}

@@ -1,0 +1,109 @@
+{%- comment -%}
+  "You may also like": Shopify's product recommendations, loaded after the page by Horizon's
+  <product-recommendations> component. Cards reuse the MOATS featured product card.
+  When Shopify returns too few, empty spaces are filled from the product's collections, then the
+  rest of the store (no duplicates, no sold-out products, never the current product).
+  On the cart page it recommends for the newest item in the cart (and can skip everything in it).
+{%- endcomment -%}
+{%- liquid
+  assign source_product = product
+  if source_product == blank
+    assign source_product = cart.items.first.product
+  endif
+-%}
+{{ 'moats-featured-products.css' | asset_url | stylesheet_tag }}
+{{ 'moats-product-recommendations.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'moats-featured-products.js' | asset_url }}" type="module"></script>
+<script src="{{ 'product-recommendations.js' | asset_url }}" type="module" fetchpriority="low"></script>
+
+{%- if source_product != blank -%}
+<product-recommendations
+  id="product-recommendations-{{ section.id }}"
+  class="moats-recs"
+  data-url="{{ routes.product_recommendations_url }}?limit={{ section.settings.limit }}"
+  data-section-id="{{ section.id }}"
+  data-product-id="{{ source_product.id }}"
+  data-intent="related"
+  data-recommendations-performed="{{ recommendations.performed }}"
+  data-hydration-key="product-recommendations-{{ section.id }}"
+>
+  {%- if recommendations.performed -%}
+    {%- liquid
+      # Candidate handles in priority order: Shopify's picks, the product's collections, then the whole store.
+      assign handles = ''
+      for item in recommendations.products
+        assign handles = handles | append: item.handle | append: ','
+      endfor
+      if section.settings.fill_empty
+        for item_collection in source_product.collections
+          if item_collection.handle != 'frontpage'
+            for item in item_collection.products limit: 24
+              assign handles = handles | append: item.handle | append: ','
+            endfor
+          endif
+        endfor
+        for item in collections.all.products limit: 24
+          assign handles = handles | append: item.handle | append: ','
+        endfor
+      endif
+
+      assign limit = section.settings.limit
+      assign seen = ',' | append: source_product.handle | append: ','
+      if section.settings.exclude_cart
+        for line_item in cart.items
+          assign seen = seen | append: line_item.product.handle | append: ','
+        endfor
+      endif
+      assign shown = 0
+    -%}
+    {%- capture cards -%}
+      {%- assign candidates = handles | split: ',' -%}
+      {%- for handle in candidates -%}
+        {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+        {%- assign key = ',' | append: handle | append: ',' -%}
+        {%- if seen contains key -%}{%- continue -%}{%- endif -%}
+        {%- assign seen = seen | append: handle | append: ',' -%}
+        {%- assign item = all_products[handle] -%}
+        {%- unless item.available -%}{%- continue -%}{%- endunless -%}
+        {%- assign shown = shown | plus: 1 -%}
+        {%- assign card_id = 'rec-' | append: item.id -%}
+        {% render 'moats-product-card', product: item, section_id: section.id, card_id: card_id %}
+      {%- endfor -%}
+    {%- endcapture -%}
+
+    {%- if shown > 0 -%}
+      <moats-featured-products class="moats-featured moats-recs__inner" style="--moats-recs-surface: {{ settings.color_palette.color3 | default: '#181818' }};" role="region" aria-labelledby="RecsTitle-{{ section.id }}">
+        <div class="moats-featured__inner">
+          <div class="moats-featured__header">
+            <h2 id="RecsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+            {% if section.settings.link_label != blank %}
+              <a class="moats-featured__shop-link" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}{% if section.settings.show_count %} {{ collections.all.all_products_count }}{% endif %}</a>
+            {% endif %}
+          </div>
+          <div class="moats-featured__grid moats-recs__grid">
+            {{ cards }}
+          </div>
+        </div>
+      </moats-featured-products>
+    {%- endif -%}
+  {%- endif -%}
+</product-recommendations>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "MOATS recommendations",
+  "class": "moats-recs-section",
+  "enabled_on": { "templates": ["product", "cart"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "You may also like" },
+    { "type": "range", "id": "limit", "label": "Products", "min": 2, "max": 6, "step": 1, "default": 3, "info": "Mobile shows the first two." },
+    { "type": "checkbox", "id": "fill_empty", "label": "Fill empty spaces", "default": true, "info": "When Shopify has too few recommendations, adds products from the same collection, then the rest of the store." },
+    { "type": "checkbox", "id": "exclude_cart", "label": "Hide products already in the cart", "default": false, "info": "Turn on for the cart page." },
+    { "type": "text", "id": "link_label", "label": "Shop link label", "default": "Shop all" },
+    { "type": "url", "id": "link", "label": "Shop link", "info": "Uses All products when empty." },
+    { "type": "checkbox", "id": "show_count", "label": "Append total store product count", "default": true }
+  ],
+  "presets": [{ "name": "MOATS recommendations" }]
+}
+{% endschema %}

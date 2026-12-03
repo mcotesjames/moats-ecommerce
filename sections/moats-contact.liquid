@@ -1,0 +1,247 @@
+{%- comment -%}
+  MOATS contact page (Paper "Contact": 1440px desktop, 390px mobile).
+  Uses Shopify's contact form, so messages go to the store's sender email.
+  Extra fields ("Order number", "Topic") show up by those names in the email Shopify sends.
+{%- endcomment -%}
+{{ 'moats-contact.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign form_id = 'MoatsContact-' | append: section.id
+  assign topics = section.settings.topics | newline_to_br | split: '<br />'
+  assign store_email = section.settings.email_override | default: shop.email
+-%}
+
+<div class="moats-contact">
+  <div class="moats-contact__inner">
+    <nav class="moats-contact__breadcrumb" aria-label="Breadcrumb">
+      <ol role="list">
+        <li><a href="{{ routes.root_url }}">Home</a></li>
+        <li><span aria-current="page">{{ page.title | default: 'Contact' | escape }}</span></li>
+      </ol>
+    </nav>
+
+    <div class="moats-contact__layout">
+      <div class="moats-contact__intro">
+        <div class="moats-contact__text">
+          {%- if section.settings.eyebrow != blank -%}
+            <p class="moats-contact__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          {%- endif -%}
+          <h1 class="moats-contact__title">
+            {{- section.settings.heading | escape -}}
+            {%- if section.settings.heading_highlight != blank %} <span class="moats-contact__highlight">{{ section.settings.heading_highlight | escape }}</span>{% endif -%}
+          </h1>
+          {%- if section.settings.intro != blank -%}
+            <p class="moats-contact__lede">{{ section.settings.intro | escape }}</p>
+          {%- endif -%}
+        </div>
+
+        <dl class="moats-contact__details">
+          {%- if store_email != blank -%}
+            <div class="moats-contact__detail">
+              <dt>{{ section.settings.email_label | escape }}</dt>
+              <dd><a href="mailto:{{ store_email }}">{{ store_email }}</a></dd>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.reply_time != blank -%}
+            <div class="moats-contact__detail">
+              <dt>{{ section.settings.reply_label | escape }}</dt>
+              <dd>{{ section.settings.reply_time | escape }}</dd>
+            </div>
+          {%- endif -%}
+        </dl>
+      </div>
+
+      <div class="moats-contact__panel">
+        {%- form 'contact', id: form_id, class: 'moats-contact__form', novalidate: 'novalidate' -%}
+          {%- liquid
+            assign form_matches = false
+            if form.id == form_id or form.id == blank
+              assign form_matches = true
+            endif
+          -%}
+
+          {%- if form.posted_successfully? and form_matches -%}
+            <div class="moats-contact__sent" role="status" tabindex="-1" autofocus>
+              <h2 class="moats-contact__sent-title">{{ section.settings.sent_heading | escape }}</h2>
+              <p class="moats-contact__sent-text">{{ section.settings.sent_text | escape }}</p>
+              <a class="moats-contact__sent-link" href="{{ request.path }}">{{ section.settings.sent_link_label | escape }}</a>
+            </div>
+          {%- else -%}
+            <input type="hidden" name="contact[id]" value="{{ form_id }}">
+
+            {%- if form.errors and form_matches -%}
+              <div class="moats-contact__alert" role="alert" tabindex="-1" autofocus>
+                {%- for field in form.errors -%}
+                  <p>{{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}</p>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+
+            <p class="moats-contact__alert" data-contact-alert role="alert" hidden>{{ section.settings.error_summary | escape }}</p>
+
+            <div class="moats-contact__row">
+              <div class="moats-contact__field">
+                <label class="moats-contact__label" for="{{ form_id }}-name">Name</label>
+                <input
+                  class="moats-contact__input"
+                  type="text"
+                  id="{{ form_id }}-name"
+                  name="contact[name]"
+                  autocomplete="name"
+                  placeholder="Your name"
+                  required
+                  aria-describedby="{{ form_id }}-name-error"
+                  value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+                >
+                <p class="moats-contact__error" id="{{ form_id }}-name-error" hidden>Enter your name.</p>
+              </div>
+              <div class="moats-contact__field">
+                <label class="moats-contact__label" for="{{ form_id }}-email">Email</label>
+                <input
+                  class="moats-contact__input"
+                  type="email"
+                  id="{{ form_id }}-email"
+                  name="contact[email]"
+                  autocomplete="email"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="you@example.com"
+                  required
+                  aria-describedby="{{ form_id }}-email-error"
+                  {% if form.errors contains 'email' and form_matches %}aria-invalid="true"{% endif %}
+                  value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+                >
+                <p class="moats-contact__error" id="{{ form_id }}-email-error" {% unless form.errors contains 'email' and form_matches %}hidden{% endunless %}>Enter an email address like you@example.com.</p>
+              </div>
+            </div>
+
+            <div class="moats-contact__row">
+              <div class="moats-contact__field">
+                <div class="moats-contact__label-row">
+                  <label class="moats-contact__label" for="{{ form_id }}-order">Order number</label>
+                  <span class="moats-contact__optional">Optional</span>
+                </div>
+                <input
+                  class="moats-contact__input"
+                  type="text"
+                  id="{{ form_id }}-order"
+                  name="contact[Order number]"
+                  inputmode="text"
+                  placeholder="For example 10482"
+                  value="{{ form['Order number'] }}"
+                >
+              </div>
+              <div class="moats-contact__field">
+                <label class="moats-contact__label" for="{{ form_id }}-topic">Topic</label>
+                <div class="moats-contact__select">
+                  <select
+                    class="moats-contact__input"
+                    id="{{ form_id }}-topic"
+                    name="contact[Topic]"
+                    required
+                    aria-describedby="{{ form_id }}-topic-error"
+                  >
+                    <option value="" disabled {% if form['Topic'] == blank %}selected{% endif %}>Choose a topic</option>
+                    {%- for topic in topics -%}
+                      {%- assign topic_label = topic | strip -%}
+                      {%- if topic_label != blank -%}
+                        <option value="{{ topic_label | escape }}" {% if form['Topic'] == topic_label %}selected{% endif %}>{{ topic_label | escape }}</option>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </select>
+                  <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true" focusable="false"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                </div>
+                <p class="moats-contact__error" id="{{ form_id }}-topic-error" hidden>Choose a topic.</p>
+              </div>
+            </div>
+
+            <div class="moats-contact__field">
+              <label class="moats-contact__label" for="{{ form_id }}-body">Message</label>
+              <textarea
+                class="moats-contact__input moats-contact__textarea"
+                id="{{ form_id }}-body"
+                name="contact[body]"
+                placeholder="How can we help"
+                required
+                aria-describedby="{{ form_id }}-body-error"
+              >{{ form.body }}</textarea>
+              <p class="moats-contact__error" id="{{ form_id }}-body-error" hidden>Enter a message.</p>
+            </div>
+
+            <div class="moats-contact__footer">
+              <p class="moats-contact__privacy">
+                {{ section.settings.privacy_text | escape }}
+                {%- if section.settings.privacy_link_label != blank %} <a href="{{ section.settings.privacy_link | default: '/policies/privacy-policy' }}">{{ section.settings.privacy_link_label | escape }}</a>.{% endif -%}
+              </p>
+              <button class="moats-contact__button" type="submit">{{ section.settings.button_label | escape }}</button>
+            </div>
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const form = document.getElementById('{{ form_id }}');
+    if (!form || !form.querySelector('[name="contact[body]"]')) return;
+    const alert = form.querySelector('[data-contact-alert]');
+    const fields = [...form.querySelectorAll('[required]')];
+
+    const check = (field) => {
+      const error = document.getElementById(field.getAttribute('aria-describedby'));
+      const valid = field.checkValidity();
+      if (valid) field.removeAttribute('aria-invalid');
+      else field.setAttribute('aria-invalid', 'true');
+      if (error) error.hidden = valid;
+      return valid;
+    };
+
+    form.addEventListener('submit', (event) => {
+      const invalid = fields.filter((field) => !check(field));
+      if (!invalid.length) return;
+      event.preventDefault();
+      if (alert) alert.hidden = false;
+      invalid[0].focus();
+    });
+
+    fields.forEach((field) => {
+      field.addEventListener(field.tagName === 'SELECT' ? 'change' : 'blur', () => {
+        if (field.hasAttribute('aria-invalid')) check(field);
+        if (alert && !fields.some((f) => f.hasAttribute('aria-invalid'))) alert.hidden = true;
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "MOATS contact",
+  "class": "moats-contact-section",
+  "enabled_on": { "templates": ["page"] },
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Contact" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Questions about your" },
+    { "type": "text", "id": "heading_highlight", "label": "Highlighted heading word", "default": "order", "info": "Shown in yellow after the heading." },
+    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Tell us what you need and include your order number if you have one. We reply by email." },
+    { "type": "header", "content": "Details" },
+    { "type": "text", "id": "email_label", "label": "Email label", "default": "Email" },
+    { "type": "text", "id": "email_override", "label": "Email address", "info": "Uses the store contact email when empty." },
+    { "type": "text", "id": "reply_label", "label": "Reply time label", "default": "Reply time" },
+    { "type": "text", "id": "reply_time", "label": "Reply time", "default": "Within 2 working days" },
+    { "type": "header", "content": "Form" },
+    { "type": "textarea", "id": "topics", "label": "Topics", "default": "Where is my order\nReturns and exchanges\nPrize draw\nSomething else", "info": "One per line." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Send message" },
+    { "type": "text", "id": "privacy_text", "label": "Privacy note", "default": "We only use your details to answer this message. See our" },
+    { "type": "text", "id": "privacy_link_label", "label": "Privacy link label", "default": "privacy policy" },
+    { "type": "url", "id": "privacy_link", "label": "Privacy link", "info": "Uses the Shopify privacy policy when empty." },
+    { "type": "text", "id": "error_summary", "label": "Error message", "default": "Check the highlighted fields and try again." },
+    { "type": "header", "content": "Sent" },
+    { "type": "text", "id": "sent_heading", "label": "Heading", "default": "Thanks, we've got your message" },
+    { "type": "text", "id": "sent_text", "label": "Text", "default": "We reply within 2 working days." },
+    { "type": "text", "id": "sent_link_label", "label": "Link label", "default": "Send another message" }
+  ],
+  "presets": [{ "name": "MOATS contact" }]
+}
+{% endschema %}

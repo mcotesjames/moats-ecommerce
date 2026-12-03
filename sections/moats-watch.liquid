@@ -1,0 +1,88 @@
+{{ 'moats-watch.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'moats-watch.js' | asset_url }}" type="module"></script>
+
+{% liquid
+  assign playlist_id = section.settings.playlist_id | strip
+  if playlist_id contains 'list='
+    assign playlist_id = playlist_id | split: 'list=' | last | split: '&' | first
+  endif
+  assign playlist_url = 'https://www.youtube.com/playlist?list=' | append: playlist_id
+  assign watch_url = 'https://www.youtube.com/watch?list=' | append: playlist_id
+  assign all_url = section.settings.all_link | default: playlist_url
+%}
+
+{% if playlist_id != blank or request.design_mode %}
+  <section
+    class="moats-watch"
+    {% if section.settings.heading != blank %}aria-labelledby="MoatsWatchTitle-{{ section.id }}"{% endif %}
+    style="--moats-watch-surface: {{ settings.color_palette.color3 | default: '#181818' }};"
+  >
+    <div class="moats-watch__inner">
+      <div class="moats-watch__header">
+        {% if section.settings.heading != blank %}
+          <h2 class="moats-watch__heading" id="MoatsWatchTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+        {% endif %}
+        {% if section.settings.all_label != blank and playlist_id != blank %}
+          <a class="moats-watch__all" href="{{ all_url }}" target="_blank" rel="noopener">{{ section.settings.all_label | escape }}</a>
+        {% endif %}
+      </div>
+
+      {% if playlist_id == blank %}
+        <p class="moats-watch__empty">Add a YouTube playlist link or ID in the section settings.</p>
+      {% else %}
+        <moats-watch class="moats-watch__player" data-playlist="{{ playlist_id | escape }}">
+          <div class="moats-watch__stage">
+            <div class="moats-watch__frame" data-frame></div>
+
+            <div class="moats-watch__poster" data-poster>
+              {% if section.settings.fallback_image != blank %}
+                {{ section.settings.fallback_image | image_url: width: 1920 | image_tag: widths: '390, 780, 1296, 1920', sizes: '(min-width: 1440px) 1296px, 100vw', loading: 'lazy', alt: '', class: 'moats-watch__image', data-poster-image: '' }}
+              {% else %}
+                <img class="moats-watch__image" alt="" loading="lazy" data-poster-image hidden>
+              {% endif %}
+              <div class="moats-watch__shade" aria-hidden="true"></div>
+
+              <button class="moats-watch__play" type="button" data-play aria-label="{{ section.settings.play_label | escape }}">
+                <svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true" focusable="false"><path d="M2 2 L22 14 L2 26 Z" fill="currentColor"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="moats-watch__bar" data-bar>
+            <div class="moats-watch__info">
+              <p class="moats-watch__meta">
+                {{- section.settings.label | escape -}}
+                <span data-duration hidden></span>
+              </p>
+              <h3 class="moats-watch__title" data-title>{{ section.settings.fallback_title | escape }}</h3>
+            </div>
+            {% if section.settings.button_label != blank %}
+              <a class="moats-watch__button" href="{{ watch_url }}" target="_blank" rel="noopener" data-play>{{ section.settings.button_label | escape }}</a>
+            {% endif %}
+          </div>
+        </moats-watch>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "MOATS watch the show",
+  "class": "moats-watch-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Watch the show" },
+    { "type": "text", "id": "playlist_id", "label": "YouTube playlist", "info": "Paste the playlist link or its ID. The first video in the playlist is shown, so set the playlist to add new videos to the top." },
+    { "type": "text", "id": "all_label", "label": "Playlist link label", "default": "All episodes" },
+    { "type": "url", "id": "all_link", "label": "Playlist link override", "info": "Optional. Links to the YouTube playlist when empty." },
+    { "type": "header", "content": "Poster" },
+    { "type": "text", "id": "label", "label": "Label", "default": "Latest episode" },
+    { "type": "text", "id": "fallback_title", "label": "Fallback title", "info": "Shown until YouTube supplies the latest video's title, or if YouTube can't load." },
+    { "type": "image_picker", "id": "fallback_image", "label": "Fallback image", "info": "Shown until YouTube supplies the latest video's thumbnail, or if YouTube can't load." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Watch now" },
+    { "type": "text", "id": "play_label", "label": "Play button accessible label", "default": "Play the latest episode" }
+  ],
+  "presets": [{ "name": "MOATS watch the show" }]
+}
+{% endschema %}

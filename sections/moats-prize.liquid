@@ -1,0 +1,94 @@
+{{ 'moats-prize.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign prize_image = section.settings.image
+  assign shop_collection = section.settings.collection | default: collections.all
+  assign primary_url = section.settings.primary_link | default: shop_collection.url | default: routes.all_products_collection_url
+  assign image_alt = section.settings.image_alt | default: prize_image.alt
+%}
+
+<section
+  class="moats-prize"
+  {% if section.settings.heading != blank %}aria-labelledby="MoatsPrizeTitle-{{ section.id }}"{% endif %}
+  style="
+    --moats-prize-surface: {{ settings.color_palette.color3 | default: '#181818' }};
+    --moats-prize-position: {{ section.settings.focal_x }}% {{ section.settings.focal_y }}%;
+  "
+>
+  <div class="moats-prize__card">
+    <div class="moats-prize__media">
+      {% if prize_image != blank %}
+        {{ prize_image | image_url: width: 1440 | image_tag: widths: '390, 700, 1000, 1440', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', class: 'moats-prize__image', alt: image_alt }}
+      {% else %}
+        <img
+          class="moats-prize__image"
+          src="{{ 'moats-prize.jpg' | asset_url }}"
+          width="1300"
+          height="1300"
+          alt="{{ image_alt | escape }}"
+          loading="lazy"
+        >
+      {% endif %}
+    </div>
+
+    <div class="moats-prize__content">
+      {% if section.settings.label != blank %}
+        <p class="moats-prize__label">{{ section.settings.label | escape }}</p>
+      {% endif %}
+
+      <div class="moats-prize__body">
+        <div class="moats-prize__copy">
+          {% if section.settings.heading != blank %}
+            <h2 class="moats-prize__title" id="MoatsPrizeTitle-{{ section.id }}">{{ section.settings.heading }}</h2>
+          {% endif %}
+          {% if section.settings.description != blank %}
+            <div class="moats-prize__description">{{ section.settings.description }}</div>
+          {% endif %}
+        </div>
+
+        {% if section.settings.primary_label != blank or section.settings.secondary_label != blank and section.settings.secondary_link != blank %}
+          <div class="moats-prize__actions">
+            {% if section.settings.primary_label != blank %}
+              <a class="moats-prize__button" href="{{ primary_url }}">{{ section.settings.primary_label | escape }}</a>
+            {% endif %}
+            {% if section.settings.secondary_label != blank and section.settings.secondary_link != blank %}
+              <a class="moats-prize__link" href="{{ section.settings.secondary_link }}">{{ section.settings.secondary_label | escape }}</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MOATS prize",
+  "class": "moats-prize-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "header", "content": "Image" },
+    { "type": "image_picker", "id": "image", "label": "Prize image", "info": "Uses the original Paper image until you select a replacement." },
+    { "type": "text", "id": "image_alt", "label": "Image description", "default": "Black MOATS hoodie, folded" },
+    { "type": "range", "id": "focal_x", "label": "Horizontal image position", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 50 },
+    { "type": "range", "id": "focal_y", "label": "Vertical image position", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 50 },
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "label", "label": "Label", "default": "This month's prize" },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Italicise words to highlight them in the accent colour.",
+      "default": "Win a signed hoodie and a <em>studio visit</em>"
+    },
+    { "type": "richtext", "id": "description", "label": "Description", "default": "<p>Two ways in. Every donation made between the last show and this one is an entry, and so is every purchase from the store.</p>" },
+    { "type": "header", "content": "Buttons" },
+    { "type": "text", "id": "primary_label", "label": "Shop button label", "default": "Shop to enter" },
+    { "type": "collection", "id": "collection", "label": "Shop collection", "info": "Uses All products when empty." },
+    { "type": "url", "id": "primary_link", "label": "Shop link override", "info": "Optional. Otherwise links to the selected collection." },
+    { "type": "text", "id": "secondary_label", "label": "Secondary link label", "default": "How the draw works" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary link", "info": "The secondary link is hidden until this is set." }
+  ],
+  "presets": [{ "name": "MOATS prize" }]
+}
+{% endschema %}

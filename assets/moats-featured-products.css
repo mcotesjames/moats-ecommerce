@@ -1,0 +1,33 @@
+/* Paper: 4 columns at 1440px, 2 columns at 390px. Section layout only; the card itself is in moats-product-card.css. */
+.moats-featured {
+  display: block;
+  --moats-featured-accent: var(--color-primary-button-background);
+  --moats-featured-on-accent: var(--color-primary-button-text);
+  --moats-featured-subtle: rgb(var(--color-foreground-rgb) / 60%);
+  --moats-featured-border: rgb(var(--color-foreground-rgb) / 28%);
+  --moats-featured-gutter: 72px;
+  --moats-featured-space: 16px;
+  padding: 24px var(--moats-featured-gutter) 120px;
+  color: var(--color-foreground);
+  background: var(--color-background);
+  font-family: var(--font-body--family);
+}
+.moats-featured [hidden] { display: none !important; }
+.moats-featured :is(a, button):focus-visible { outline: 2px solid var(--moats-featured-accent); outline-offset: 3px; }
+.moats-featured__inner { max-width: 1296px; margin-inline: auto; }
+.moats-featured__header { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; margin-bottom: 32px; }
+.moats-featured__header h2 { margin: 0; font-family: inherit; font-size: 28px; font-weight: 400; line-height: 36px; letter-spacing: -0.02em; text-transform: none; }
+.moats-featured__shop-link { flex-shrink: 0; padding-bottom: 4px; border-bottom: 1px solid var(--moats-featured-accent); color: inherit; font-size: 15px; font-weight: 500; line-height: 18px; text-decoration: none; }
+.moats-featured__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px var(--moats-featured-space); }
+.moats-featured__empty { min-height: 300px; padding: 24px; border: 1px dashed var(--moats-featured-border); font-size: 16px; }
+@media (min-width: 750px) and (max-width: 1100px) {
+  .moats-featured { --moats-featured-gutter: 40px; }
+  .moats-featured__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 749px) {
+  .moats-featured { --moats-featured-gutter: 20px; --moats-featured-space: 12px; padding-top: 40px; padding-bottom: 72px; }
+  .moats-featured__header { flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+  .moats-featured__header h2 { line-height: 34px; }
+  .moats-featured__shop-link { padding-bottom: 3px; font-size: 14px; }
+  .moats-featured__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

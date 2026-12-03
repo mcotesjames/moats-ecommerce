@@ -19,8 +19,11 @@
 
     {%- render 'meta-tags' -%}
     {%- render 'stylesheets' -%}
+    {{ 'moats-cookie-banner.css' | asset_url | stylesheet_tag }}
+    {{ 'moats-product-card.css' | asset_url | stylesheet_tag }}
     {%- render 'card-hover-effect-styles' -%}
     {%- render 'scripts' -%}
+    <script src="{{ 'moats-product-card.js' | asset_url }}" type="module"></script>
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
 
@@ -150,7 +153,7 @@
       </footer>
     </div>
 
-    {% render 'cart-drawer', render_wrapper: true %}
+    {% render 'moats-cart-drawer', render_wrapper: true %}
     {% render 'theme-drawer' %}
 
     {% render 'search-modal' %}

@@ -1,0 +1,106 @@
+/* Paper "Why it matters" tokens; theme settings supply brand colours and font families. */
+.moats-why {
+  --moats-why-surface: #181818;
+  --moats-why-accent: var(--color-primary-button-background);
+  --moats-why-muted: rgb(var(--color-foreground-rgb) / 72%);
+  --moats-why-subtle: rgb(var(--color-foreground-rgb) / 60%);
+  --moats-why-border-strong: rgb(var(--color-foreground-rgb) / 28%);
+  --moats-why-gutter: 72px;
+  --moats-why-section: 120px;
+  --moats-why-aside: 360px;
+  --moats-why-gap: 64px;
+
+  display: block;
+  padding: var(--moats-why-section) var(--moats-why-gutter);
+  background: var(--moats-why-surface);
+  color: var(--color-foreground);
+  font-family: var(--font-body--family);
+  font-synthesis: none;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Two-column grid: the label sits in the 360px aside, statement and points share the main column. */
+.moats-why__inner {
+  display: grid;
+  grid-template-columns: var(--moats-why-aside) minmax(0, 1fr);
+  column-gap: var(--moats-why-gap);
+  row-gap: var(--moats-why-gap);
+  max-width: 1296px;
+  margin-inline: auto;
+}
+.moats-why__lead { display: contents; }
+
+.moats-why__label {
+  grid-column: 1;
+  margin: 0;
+  color: var(--moats-why-subtle);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.moats-why__statement {
+  grid-column: 2;
+  margin: 0;
+  color: var(--color-foreground);
+  font-family: inherit;
+  font-size: 64px;
+  font-weight: 300;
+  line-height: 68px;
+  letter-spacing: -0.035em;
+  text-transform: none;
+}
+.moats-why__statement :is(em, i) { color: var(--moats-why-accent); font-style: normal; }
+
+.moats-why__points {
+  grid-column: 2;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.moats-why__point {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--moats-why-border-strong);
+}
+.moats-why__point-title {
+  margin: 0;
+  color: var(--color-foreground);
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.moats-why__point-text {
+  margin: 0;
+  color: var(--moats-why-muted);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+@media (min-width: 750px) and (max-width: 1199px) {
+  .moats-why { --moats-why-gutter: 40px; --moats-why-section: 96px; --moats-why-aside: 160px; --moats-why-gap: 48px; }
+  .moats-why__statement { font-size: 44px; line-height: 50px; }
+  .moats-why__points { gap: 24px; }
+}
+
+@media (max-width: 749px) {
+  .moats-why { --moats-why-gutter: 20px; --moats-why-section: 64px; }
+  .moats-why__inner { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+  .moats-why__lead { display: flex; flex-direction: column; gap: 32px; }
+  .moats-why__statement { font-size: 36px; line-height: 40px; letter-spacing: 0; }
+  .moats-why__points { grid-column: 1; grid-auto-flow: row; gap: 20px; }
+  .moats-why__point { gap: 6px; padding-top: 16px; }
+  .moats-why__point-title { font-size: 18px; line-height: 26px; }
+}

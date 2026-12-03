@@ -1,0 +1,22 @@
+{% doc %}
+  Inline navigation cart count backed by Horizon's cart events and drawer.
+{% enddoc %}
+{% capture icon %}
+  <cart-icon class="moats-nav__cart-icon" data-inline-count>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M1.5 4H4.5L7.5 16H19M5.25 7H21.5L19.5 13H6.75" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="9" cy="19.5" r="1.25" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="17.5" cy="19.5" r="1.25" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+    <span class="moats-nav__cart-label">{{ 'content.cart_title' | t }}&nbsp;</span>
+    <span class="moats-nav__cart-count" ref="cartBubble" aria-hidden="true"><span ref="cartBubbleText"><span ref="cartBubbleCount">{{ cart.item_count }}</span></span></span>
+  </cart-icon>
+{% endcapture %}
+<header-actions>
+  {% if settings.cart_type == 'drawer' and template.name != 'cart' %}
+    <button class="moats-nav__cart button-unstyled" type="button" on:click="#cart-drawer/toggle" aria-haspopup="dialog" aria-controls="cart-drawer" aria-expanded="false" aria-label="{{ 'accessibility.cart' | t }}" data-testid="cart-drawer-trigger">{{ icon }}</button>
+  {% else %}
+    <a class="moats-nav__cart" href="{{ routes.cart_url }}" aria-label="{{ 'accessibility.cart' | t }}">{{ icon }}</a>
+  {% endif %}
+  <span ref="liveRegion" class="visually-hidden" role="status"></span>
+</header-actions>

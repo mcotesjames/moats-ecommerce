@@ -1,0 +1,10 @@
+{% doc %}
+  A collection menu row with its actual published product count.
+  @param {string} title
+  @param {string} url
+  @param {number} [count]
+{% enddoc %}
+<a class="moats-nav__category" href="{{ url }}"{% if request.path == url %} aria-current="page"{% endif %}>
+  <span>{{ title | escape }}</span>
+  {% if count != blank %}<span class="moats-nav__category-count">{{ count }}</span>{% endif %}
+</a>

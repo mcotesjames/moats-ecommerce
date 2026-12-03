@@ -1,0 +1,158 @@
+{{ 'moats-navigation.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'moats-navigation.js' | asset_url }}" type="module"></script>
+<script src="{{ 'cart-icon.js' | asset_url }}" type="module"></script>
+<script src="{{ 'header-actions.js' | asset_url }}" type="module"></script>
+
+{% liquid
+  assign all_products_count = collections.all.all_products_count
+  assign dialog_id = 'MoatsMenu-' | append: section.id
+  assign main_menu = section.settings.main_menu
+%}
+{% capture announcement %}
+  {% if section.settings.announcement != blank %}
+    <aside class="moats-nav__announcement" aria-label="{{ section.settings.announcement_label | escape }}">
+      <span class="moats-nav__announcement-desktop">{{ section.settings.announcement | escape }}</span>
+      <span class="moats-nav__announcement-mobile">{{ section.settings.announcement_mobile | default: section.settings.announcement | escape }}</span>
+    </aside>
+  {% endif %}
+{% endcapture %}
+
+<moats-navigation id="header-component" class="moats-nav" style="--moats-nav-bar-background: {{ section.settings.bar_background | default: '#fdbf2d' }};"{% if section.settings.sticky %} data-sticky{% endif %}>
+  {{ announcement }}
+  <header class="moats-nav__bar">
+    {% render 'moats-navigation-logo', invert: section.settings.invert_logo %}
+    <nav class="moats-nav__desktop" aria-label="{{ 'accessibility.header_navigation_label' | t }}">
+      <ul role="list">
+        {% for link in main_menu.links %}
+          <li>
+            <a class="moats-nav__link" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <div class="moats-nav__actions">
+      {% render 'moats-navigation-cart' %}
+      <button class="moats-nav__toggle button-unstyled" type="button" aria-label="{{ 'accessibility.menu' | t }}" aria-controls="{{ dialog_id }}" aria-expanded="false" aria-haspopup="dialog" data-menu-open hidden>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6H21M3 12H21M3 18H21" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <dialog class="moats-nav__dialog" id="{{ dialog_id }}" aria-label="{{ 'accessibility.menu' | t }}">
+    {{ announcement }}
+    <div class="moats-nav__bar moats-nav__dialog-bar">
+      {% render 'moats-navigation-logo', invert: section.settings.invert_logo %}
+      <div class="moats-nav__actions">
+        {% render 'moats-navigation-cart' %}
+        <button class="moats-nav__toggle button-unstyled" type="button" aria-label="{{ 'actions.close' | t }}" data-menu-close autofocus>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="moats-nav__mobile" aria-label="{{ 'accessibility.header_navigation_label' | t }}">
+      {%- comment -%}
+        A top-level link opens a submenu on mobile when it has nested links in the menu, or when it points to
+        the catalog or the collections list (then it lists All products and your published collections).
+      {%- endcomment -%}
+      <ul class="moats-nav__main-links" role="list" data-main-panel>
+        {% for link in main_menu.links %}
+          {%- liquid
+            assign has_submenu = false
+            if link.links.size > 0 or link.type == 'catalog_link' or link.type == 'collections_link'
+              assign has_submenu = true
+            endif
+          -%}
+          <li>
+            {% if has_submenu %}
+              <button type="button" class="moats-nav__mobile-link button-unstyled" data-submenu-open="MoatsSubmenu-{{ section.id }}-{{ forloop.index }}" aria-controls="MoatsSubmenu-{{ section.id }}-{{ forloop.index }}" aria-expanded="false">
+                <span>{{ link.title | escape }}</span>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5L16 12L9 19" stroke="currentColor" stroke-width="1.5"/></svg>
+              </button>
+            {% else %}
+              <a class="moats-nav__mobile-link" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      {% for link in main_menu.links %}
+        {% if link.links.size > 0 or link.type == 'catalog_link' or link.type == 'collections_link' %}
+          <div class="moats-nav__submenu" id="MoatsSubmenu-{{ section.id }}-{{ forloop.index }}" data-submenu hidden>
+            <button class="moats-nav__back button-unstyled" type="button" data-submenu-back>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="1.5"/></svg>
+              {{ section.settings.back_label | escape }}
+            </button>
+            <div class="moats-nav__categories">
+              <h2 class="moats-nav__submenu-title">{{ link.title | escape }}</h2>
+              {% if link.links.size > 0 %}
+                {%- comment -%} The parent link stays reachable as the first entry. {%- endcomment -%}
+                {% if link.url != '#' and link.url != blank %}
+                  {%- liquid
+                    assign parent_count = nil
+                    if link.type == 'collection_link'
+                      assign parent_count = link.object.all_products_count
+                    elsif link.type == 'catalog_link'
+                      assign parent_count = all_products_count
+                    endif
+                  -%}
+                  {% render 'moats-navigation-collection-link', title: section.settings.view_all_label, url: link.url, count: parent_count %}
+                {% endif %}
+                {% for child in link.links %}
+                  {%- liquid
+                    assign product_count = nil
+                    if child.type == 'collection_link'
+                      assign product_count = child.object.all_products_count
+                    elsif child.type == 'catalog_link'
+                      assign product_count = all_products_count
+                    endif
+                  -%}
+                  {% render 'moats-navigation-collection-link', title: child.title, url: child.url, count: product_count %}
+                  {% for grandchild in child.links %}
+                    <div class="moats-nav__nested-link">{% render 'moats-navigation-collection-link', title: grandchild.title, url: grandchild.url %}</div>
+                  {% endfor %}
+                {% endfor %}
+              {% else %}
+                {% render 'moats-navigation-collection-link', title: section.settings.all_products_label, url: routes.all_products_collection_url, count: all_products_count %}
+                {% for collection in collections %}
+                  {% if collection.handle != 'all' and collection.handle != 'frontpage' and collection.all_products_count > 0 %}
+                    {% render 'moats-navigation-collection-link', title: collection.title, url: collection.url, count: collection.all_products_count %}
+                  {% endif %}
+                {% endfor %}
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </nav>
+    <div class="moats-nav__footer">
+      {% if section.settings.utility_menu != blank %}
+        <nav aria-label="{{ section.settings.help_label | escape }}" class="moats-nav__utility">
+          {% for link in section.settings.utility_menu.links %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}
+        </nav>
+      {% endif %}
+      <a class="moats-nav__shop-all" href="{{ routes.all_products_collection_url }}">{{ section.settings.shop_all_label | escape }}{% if all_products_count > 0 %} {{ all_products_count }}{% endif %}</a>
+    </div>
+  </dialog>
+</moats-navigation>
+
+{% schema %}
+{
+  "name": "MOATS navigation",
+  "class": "moats-header-section header-section",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "link_list", "id": "main_menu", "label": "Menu", "default": "main-menu", "info": "Top-level links show in the bar. On mobile, a link with nested links (or one pointing to your catalog or collections) opens a submenu." },
+    { "type": "checkbox", "id": "sticky", "label": "Sticky navigation", "default": true },
+    { "type": "color", "id": "bar_background", "label": "Navigation bar background", "info": "Use a light colour: the links, icons and logo are dark.", "default": "#fdbf2d" },
+    { "type": "checkbox", "id": "invert_logo", "label": "Invert logo colours", "info": "Makes a white logo dark so it reads on a light navigation bar.", "default": false },
+    { "type": "text", "id": "announcement", "label": "Desktop announcement", "default": "The store is open." },
+    { "type": "text", "id": "announcement_mobile", "label": "Mobile announcement", "info": "Uses the desktop announcement when empty." },
+    { "type": "text", "id": "announcement_label", "label": "Announcement accessibility label", "default": "Store announcement" },
+    { "type": "link_list", "id": "utility_menu", "label": "Mobile help links", "info": "Choose a menu for Delivery, Returns and Size guide." },
+    { "type": "text", "id": "help_label", "label": "Help navigation label", "default": "Help" },
+    { "type": "text", "id": "back_label", "label": "Back button label", "default": "Menu" },
+    { "type": "text", "id": "all_products_label", "label": "All products link label", "default": "All products" },
+    { "type": "text", "id": "view_all_label", "label": "Submenu parent link label", "default": "View all", "info": "First link in a mobile submenu, pointing to the parent menu item." },
+    { "type": "text", "id": "shop_all_label", "label": "Shop button label", "default": "Shop all" }
+  ]
+}
+{% endschema %}

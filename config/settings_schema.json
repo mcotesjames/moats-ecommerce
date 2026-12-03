@@ -2117,5 +2117,101 @@
         "default": "equal-width-buttons"
       }
     ]
+  },
+  {
+    "name": "MOATS product cards",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Cards use the image metafields custom.card_image and custom.card_hover_image when set (on a variant first, then the product). Product pages keep the normal product photos."
+      },
+      {
+        "type": "color",
+        "id": "moats_card_image_background",
+        "label": "Cut-out image background",
+        "default": "#181818",
+        "info": "Shown behind card images that come from the card image metafields."
+      },
+      {
+        "type": "checkbox",
+        "id": "moats_card_hover_image",
+        "label": "Show hover image",
+        "default": true,
+        "info": "Swaps to the custom.card_hover_image metafield when a shopper hovers over a card."
+      }
+    ]
+  },
+  {
+    "name": "MOATS cart drawer",
+    "settings": [
+      {
+        "type": "text",
+        "id": "moats_cart_title",
+        "label": "Heading",
+        "default": "Your cart"
+      },
+      {
+        "type": "header",
+        "content": "Free delivery progress"
+      },
+      {
+        "type": "number",
+        "id": "moats_free_delivery_threshold",
+        "label": "Free delivery threshold (£)",
+        "default": 0,
+        "info": "0 turns free delivery messaging off on the cart drawer and cart page. When you offer it, match this to your shipping rates in Settings → Shipping and delivery."
+      },
+      {
+        "type": "text",
+        "id": "moats_free_delivery_remaining",
+        "label": "Message before threshold",
+        "default": "Spend [amount] more for free UK delivery",
+        "info": "[amount] is replaced with the amount left to spend."
+      },
+      {
+        "type": "text",
+        "id": "moats_free_delivery_unlocked",
+        "label": "Message after threshold",
+        "default": "You've unlocked free UK delivery"
+      },
+      {
+        "type": "header",
+        "content": "Summary"
+      },
+      {
+        "type": "text",
+        "id": "moats_cart_subtotal_note",
+        "label": "Subtotal note (desktop)",
+        "default": "Includes an entry into this month's prize draw"
+      },
+      {
+        "type": "text",
+        "id": "moats_cart_subtotal_note_mobile",
+        "label": "Subtotal note (mobile)",
+        "default": "Includes a prize draw entry"
+      },
+      {
+        "type": "text",
+        "id": "moats_cart_added_label",
+        "label": "Just-added badge",
+        "default": "Added"
+      },
+      {
+        "type": "header",
+        "content": "Empty cart"
+      },
+      {
+        "type": "text",
+        "id": "moats_cart_empty_text",
+        "label": "Message",
+        "default": "Your cart is empty."
+      },
+      {
+        "type": "text",
+        "id": "moats_cart_empty_button",
+        "label": "Button label",
+        "default": "Shop all"
+      }
+    ]
   }
 ]

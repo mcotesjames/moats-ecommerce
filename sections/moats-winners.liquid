@@ -1,0 +1,74 @@
+{{ 'moats-winners.css' | asset_url | stylesheet_tag }}
+
+{% if section.blocks.size > 0 or request.design_mode %}
+  <section
+    class="moats-winners"
+    {% if section.settings.heading != blank %}aria-labelledby="MoatsWinnersTitle-{{ section.id }}"{% endif %}
+    style="--moats-winners-surface: {{ settings.color_palette.color3 | default: '#181818' }};"
+  >
+    <div class="moats-winners__inner">
+      <div class="moats-winners__header">
+        {% if section.settings.heading != blank %}
+          <h2 class="moats-winners__title" id="MoatsWinnersTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+        {% endif %}
+        {% if section.settings.note != blank %}
+          <p class="moats-winners__note">{{ section.settings.note | escape }}</p>
+        {% endif %}
+      </div>
+
+      <ol class="moats-winners__list" role="list">
+        {% for block in section.blocks %}
+          <li class="moats-winners__card" {{ block.shopify_attributes }}>
+            <div class="moats-winners__meta">
+              {% if block.settings.date != blank %}
+                <p class="moats-winners__date">{{ block.settings.date | escape }}</p>
+              {% endif %}
+              {% if forloop.first and section.settings.badge != blank %}
+                <span class="moats-winners__badge">{{ section.settings.badge | escape }}</span>
+              {% endif %}
+            </div>
+            <div class="moats-winners__details">
+              {% if block.settings.name != blank %}
+                <h3 class="moats-winners__name">{{ block.settings.name | escape }}</h3>
+              {% endif %}
+              {% if block.settings.prize != blank %}
+                <p class="moats-winners__prize">{{ block.settings.prize | escape }}</p>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "MOATS winners",
+  "class": "moats-winners-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Recent winners" },
+    { "type": "text", "id": "note", "label": "Note", "default": "One winner every show" },
+    { "type": "text", "id": "badge", "label": "Badge on the first winner", "default": "Latest", "info": "Put the newest winner first. Leave empty to hide the badge." }
+  ],
+  "blocks": [{
+    "type": "winner",
+    "name": "Winner",
+    "settings": [
+      { "type": "text", "id": "date", "label": "Draw date", "default": "November 2026" },
+      { "type": "text", "id": "name", "label": "Winner", "default": "Winner name, Glasgow" },
+      { "type": "text", "id": "prize", "label": "Prize", "default": "Signed hoodie and studio visit" }
+    ]
+  }],
+  "presets": [{
+    "name": "MOATS winners",
+    "blocks": [
+      { "type": "winner", "settings": { "date": "November 2026", "name": "Winner name, Glasgow", "prize": "Signed hoodie and studio visit" } },
+      { "type": "winner", "settings": { "date": "October 2026", "name": "Winner name, Leeds", "prize": "Full merch bundle" } },
+      { "type": "winner", "settings": { "date": "September 2026", "name": "Winner name, Cardiff", "prize": "Signed mug set" } }
+    ]
+  }]
+}
+{% endschema %}

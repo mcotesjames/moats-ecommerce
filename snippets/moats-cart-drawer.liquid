@@ -1,0 +1,63 @@
+{% doc %}
+  MOATS cart drawer. Keeps Horizon's drawer shell (<theme-drawer>, <cart-drawer-component>,
+  <cart-items-component>) for opening, focus, add-to-cart and section re-rendering, and
+  renders MOATS markup inside it.
+
+  @param {boolean} [render_wrapper] - When true, wraps the drawer in the section wrapper that the Section Rendering API adds automatically.
+{% enddoc %}
+
+{%- liquid
+  assign render_wrapper = render_wrapper | default: true, allow_false: true
+-%}
+
+{%- if settings.cart_type == 'drawer' and template.name != 'cart' -%}
+  {% if render_wrapper %}
+    <div id="shopify-section-cart-drawer-section" class="shopify-section">
+  {% endif %}
+
+  {{ 'moats-cart-drawer.css' | asset_url | stylesheet_tag }}
+  <script type="module" src="{{ 'cart-drawer.js' | asset_url }}" fetchpriority="low"></script>
+  <script type="module" src="{{ 'component-cart-items.js' | asset_url }}" fetchpriority="low"></script>
+  <script type="module" src="{{ 'component-cart-quantity-selector.js' | asset_url }}" fetchpriority="low"></script>
+  <script type="module" src="{{ 'moats-cart-drawer.js' | asset_url }}" fetchpriority="low"></script>
+
+  <theme-drawer id="cart-drawer" class="moats-cart-drawer" data-skip-node-update>
+    {%- comment -%} Horizon squeezes the page on wide screens; the design overlays it with a scrim instead. {%- endcomment -%}
+    <div class="moats-cart-scrim" on:click="#cart-drawer/close" aria-hidden="true"></div>
+
+    <dialog
+      ref="panel"
+      class="theme-drawer__dialog moats-cart-drawer__dialog"
+      aria-labelledby="cart-drawer-heading"
+      cart-summary-sticky="true"
+    >
+      <cart-drawer-component
+        {% if settings.auto_open_cart_drawer and template.name != 'cart' %}
+          auto-open
+        {% endif %}
+      >
+        <template id="empty-cart-template">
+          {% render 'moats-cart-drawer-content', force_empty: true %}
+        </template>
+
+        <div
+          class="cart-drawer__inner moats-cart{% if cart.empty? %} cart-drawer--empty{% endif %}"
+          data-hydration-key="cart-drawer-inner"
+        >
+          {% capture cart_items_children %}
+            {% render 'moats-cart-drawer-content' %}
+          {% endcapture %}
+          {% render 'cart-items-component',
+            children: cart_items_children,
+            is_drawer: true,
+            section_id: 'cart-drawer-section'
+          %}
+        </div>
+      </cart-drawer-component>
+    </dialog>
+  </theme-drawer>
+
+  {% if render_wrapper %}
+    </div>
+  {% endif %}
+{%- endif -%}

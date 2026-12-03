@@ -95,7 +95,9 @@ class CartDrawerComponent extends Component {
    * @param {import('@shopify/events').CartLinesUpdateEvent} event
    */
   #handleCartLinesUpdate = (event) => {
-    const shouldAutoOpen = this.hasAttribute('auto-open') && event.action === 'add' && !this.#themeDrawer?.isOpen;
+    // Featured-card additions acknowledge success inline so browsing can continue.
+    const inlineAddition = event.target instanceof Element && event.target.closest('[data-moats-quick-add]');
+    const shouldAutoOpen = this.hasAttribute('auto-open') && event.action === 'add' && !inlineAddition && !this.#themeDrawer?.isOpen;
 
     // When the event originates inside an open MODAL <dialog> (e.g. quick-add),
     // defer the auto-open until that dialog's native `close` fires so its focus

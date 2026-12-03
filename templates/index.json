@@ -6,280 +6,256 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */{
+ */
+{
   "sections": {
     "hero_jVaWmY": {
-      "type": "hero",
-      "blocks": {
-        "text_YLPk4p": {
-          "type": "text",
-          "name": "t:names.heading",
-          "settings": {
-            "text": "<p>Browse our latest products</p>",
-            "text_color": "{{ settings.color_palette.background }}",
-            "width": "fit-content",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "h2",
-            "font": "var(--font-body--family)",
-            "font_size": "1rem",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
-        },
-        "button_H9gpTf": {
-          "type": "button",
-          "name": "t:names.button",
-          "settings": {
-            "label": "Shop all",
-            "link": "shopify://collections/all",
-            "open_in_new_tab": false,
-            "style_class": "button-custom",
-            "custom_button_background": "rgba(0,0,0,0)",
-            "custom_button_text": "{{ settings.color_palette.background }}",
-            "custom_button_border": "{{ settings.color_palette.background }}",
-            "width": "fit-content",
-            "custom_width": 100,
-            "width_mobile": "fit-content",
-            "custom_width_mobile": 100
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "text_YLPk4p",
-        "button_H9gpTf"
-      ],
-      "name": "t:names.hero",
+      "type": "moats-hero",
+      "name": "MOATS hero",
       "settings": {
-        "media_type_1": "image",
-        "media_type_2": "image",
-        "stack_media_on_mobile": false,
-        "custom_mobile_media": false,
-        "media_type_1_mobile": "image",
-        "media_type_2_mobile": "image",
-        "open_in_new_tab": false,
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "space-between",
-        "vertical_alignment": "flex-end",
-        "align_baseline": true,
-        "horizontal_alignment_flex_direction_column": "center",
-        "vertical_alignment_flex_direction_column": "flex-end",
-        "gap": 24,
-        "section_width": "page-width",
-        "section_height": "medium",
-        "section_height_custom": 50,
-        "background_color": "rgba(0,0,0,0)",
-        "toggle_overlay": true,
-        "overlay_color": "#12121266",
-        "overlay_style": "solid",
-        "gradient_direction": "to bottom",
-        "blurred_reflection": false,
-        "reflection_opacity": 75,
-        "padding-block-start": 100,
-        "padding-block-end": 72
+        "image": "shopify://shop_images/men-s-clothing-laid-out-on-a-table-free-photo_1.jpg",
+        "image_alt": "",
+        "focal_x": 50,
+        "focal_y": 5,
+        "focal_x_mobile": 50,
+        "focal_y_mobile": 50,
+        "heading": "Wear the",
+        "highlight": "talk",
+        "description": "<p>Pieces from The Mother of All Talkshows.</p>",
+        "primary_label": "Shop all",
+        "collection": "",
+        "primary_link": "",
+        "show_count": false,
+        "secondary_label": "Watch the show",
+        "secondary_link": "https://www.youtube.com/@GeorgeGallowayOfficial"
       }
     },
     "product_list_fa6P9H": {
-      "type": "product-list",
+      "type": "moats-featured-products",
       "blocks": {
-        "static-header": {
-          "type": "_product-list-content",
-          "name": "t:names.header",
-          "static": true,
+        "featured_1": {
+          "type": "product",
           "settings": {
-            "content_direction": "row",
-            "vertical_on_mobile": false,
-            "horizontal_alignment": "space-between",
-            "vertical_alignment": "flex-end",
-            "align_baseline": true,
-            "horizontal_alignment_flex_direction_column": "flex-start",
-            "vertical_alignment_flex_direction_column": "center",
-            "gap": 12,
-            "width": "fill",
-            "custom_width": 100,
-            "width_mobile": "fill",
-            "custom_width_mobile": 100,
-            "height": "fit",
-            "custom_height": 100,
-            "background_media": "none",
-            "video_position": "cover",
-            "background_image_position": "cover",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_list_text_YFtzcL": {
-              "type": "_product-list-text",
-              "name": "t:names.collection_title",
-              "settings": {
-                "text": "<h3>{{ closest.collection.title }}</h3>",
-                "width": "fit-content",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "h4",
-                "font": "var(--font-body--family)",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_list_button_MWeP9V": {
-              "type": "_product-list-button",
-              "name": "t:names.product_list_button",
-              "settings": {
-                "label": "View all",
-                "open_in_new_tab": false,
-                "style_class": "link",
-                "width": "fit-content",
-                "custom_width": 100,
-                "width_mobile": "fit-content",
-                "custom_width_mobile": 100
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "product_list_text_YFtzcL",
-            "product_list_button_MWeP9V"
-          ]
+            "product": "unisex-garment-dyed-heavyweight-t-shirt",
+            "subtitle": "",
+            "badge": ""
+          }
         },
-        "static-product-card": {
-          "type": "_product-card",
-          "name": "t:names.product_card",
-          "static": true,
+        "featured_2": {
+          "type": "product",
           "settings": {
-            "product_card_gap": 4,
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_card_gallery_677WP3": {
-              "type": "_product-card-gallery",
-              "name": "t:names.product_card_media",
-              "settings": {
-                "image_ratio": "adapt",
-                "border": "none",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_title_YXxMTj": {
-              "type": "product-title",
-              "name": "t:names.product_title",
-              "settings": {
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "rte",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 4,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "price_JQzVV4": {
-              "type": "price",
-              "name": "t:names.product_price",
-              "settings": {
-                "show_sale_price_first": true,
-                "show_installments": false,
-                "show_tax_info": false,
-                "type_preset": "h6",
-                "width": "100%",
-                "alignment": "left",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "product_card_gallery_677WP3",
-            "product_title_YXxMTj",
-            "price_JQzVV4"
-          ]
+            "product": "unisex-oversized-hoodie",
+            "subtitle": "",
+            "badge": ""
+          }
+        },
+        "featured_3": {
+          "type": "product",
+          "settings": {
+            "product": "dad-hat",
+            "subtitle": "",
+            "badge": ""
+          }
+        },
+        "featured_4": {
+          "type": "product",
+          "settings": {
+            "product": "tote-bag",
+            "subtitle": "",
+            "badge": ""
+          }
         }
       },
-      "name": "t:names.product_list",
+      "block_order": [
+        "featured_1",
+        "featured_2",
+        "featured_3",
+        "featured_4"
+      ],
+      "name": "Featured products",
       "settings": {
-        "collection": "all",
-        "layout_type": "grid",
-        "carousel_on_mobile": false,
-        "max_products": 8,
-        "columns": 4,
-        "mobile_columns": "2",
-        "mobile_card_size": "60cqw",
-        "columns_gap": 8,
-        "rows_gap": 24,
-        "icons_style": "arrow",
-        "icons_shape": "none",
-        "section_width": "page-width",
-        "horizontal_alignment": "flex-start",
-        "gap": 28,
-        "background_color": "{{ settings.color_palette.background }}",
-        "padding-block-start": 48,
-        "padding-block-end": 48
+        "heading": "Featured products",
+        "link_label": "Shop all",
+        "link": "",
+        "show_count": false
+      }
+    },
+    "moats_categories": {
+      "type": "moats-categories",
+      "blocks": {
+        "category_tees": {
+          "type": "category",
+          "settings": {
+            "collection": "t-shirts",
+            "title": "T-shirts"
+          }
+        },
+        "category_mugs": {
+          "type": "category",
+          "settings": {
+            "collection": "hoodies",
+            "title": "Hoodies"
+          }
+        },
+        "category_hats": {
+          "type": "category",
+          "settings": {
+            "collection": "hats",
+            "title": "Hats"
+          }
+        },
+        "category_pens": {
+          "type": "category",
+          "settings": {
+            "collection": "bags",
+            "title": "Bags"
+          }
+        }
+      },
+      "block_order": [
+        "category_tees",
+        "category_mugs",
+        "category_hats",
+        "category_pens"
+      ],
+      "name": "Shop by category",
+      "settings": {
+        "heading": "Shop by category",
+        "description": "<p>A small range, chosen on purpose.</p>",
+        "singular_label": "product",
+        "plural_label": "products"
+      }
+    },
+    "moats_why_it_matters": {
+      "type": "moats-why-it-matters",
+      "blocks": {
+        "point_funds": {
+          "type": "point",
+          "settings": {
+            "title": "Funds the show",
+            "text": "Proceeds go back into making each episode."
+          }
+        },
+        "point_last": {
+          "type": "point",
+          "settings": {
+            "title": "Made to last",
+            "text": "Heavyweight cotton and prints that hold up in the wash."
+          }
+        },
+        "point_word": {
+          "type": "point",
+          "settings": {
+            "title": "Spreads the word",
+            "text": "Every tee and mug starts a conversation somewhere new."
+          }
+        }
+      },
+      "block_order": [
+        "point_funds",
+        "point_last",
+        "point_word"
+      ],
+      "name": "Why it matters",
+      "settings": {
+        "label": "Why it matters",
+        "statement": "Every order helps keep the show <em>on air</em> and answerable to nobody but its audience."
+      }
+    },
+    "moats_prize": {
+      "type": "moats-prize",
+      "name": "This month's prize",
+      "settings": {
+        "image_alt": "Black MOATS hoodie, folded",
+        "focal_x": 50,
+        "focal_y": 50,
+        "label": "This month's prize",
+        "heading": "Win a signed hoodie and a <em>studio visit</em>",
+        "description": "<p>Two ways in. Every donation made between the last show and this one is an entry, and so is every purchase from the store.</p>",
+        "primary_label": "Shop to enter",
+        "collection": "",
+        "primary_link": "",
+        "secondary_label": "How the draw works",
+        "secondary_link": ""
+      }
+    },
+    "moats_winners": {
+      "type": "moats-winners",
+      "blocks": {
+        "winner_nov": {
+          "type": "winner",
+          "settings": {
+            "date": "November 2026",
+            "name": "Winner name, Glasgow",
+            "prize": "Signed hoodie and studio visit"
+          }
+        },
+        "winner_oct": {
+          "type": "winner",
+          "settings": {
+            "date": "October 2026",
+            "name": "Winner name, Leeds",
+            "prize": "Full merch bundle"
+          }
+        },
+        "winner_sep": {
+          "type": "winner",
+          "settings": {
+            "date": "September 2026",
+            "name": "Winner name, Cardiff",
+            "prize": "Signed mug set"
+          }
+        }
+      },
+      "block_order": [
+        "winner_nov",
+        "winner_oct",
+        "winner_sep"
+      ],
+      "name": "Recent winners",
+      "settings": {
+        "heading": "Recent winners",
+        "note": "One winner every show",
+        "badge": "Latest"
+      }
+    },
+    "moats_watch": {
+      "type": "moats-watch",
+      "name": "Watch the show",
+      "settings": {
+        "heading": "Watch the show",
+        "playlist_id": "PLY7pocjzGAMN_Fx1Va3tA0pENTn_0Wvlt",
+        "all_label": "All episodes",
+        "all_link": "",
+        "label": "Latest episode",
+        "fallback_title": "",
+        "button_label": "Watch now",
+        "play_label": "Play the latest episode"
+      }
+    },
+    "moats_signup": {
+      "type": "moats-signup",
+      "name": "Email sign up",
+      "settings": {
+        "label": "Email sign up",
+        "heading": "First to know, first in the queue",
+        "description": "<p>New drops, restocks and prize draw results. One email when there is something worth saying.</p>",
+        "klaviyo_code": "",
+        "placeholder": "Email address",
+        "button_label": "Sign up",
+        "success_message": "Thanks, you're on the list.",
+        "small_print": "<p>Unsubscribe any time. See our <a href=\"/policies/privacy-policy\" title=\"Privacy policy\">privacy policy</a>.</p>"
       }
     }
   },
   "order": [
     "hero_jVaWmY",
-    "product_list_fa6P9H"
+    "product_list_fa6P9H",
+    "moats_categories",
+    "moats_why_it_matters",
+    "moats_prize",
+    "moats_winners",
+    "moats_watch",
+    "moats_signup"
   ]
 }

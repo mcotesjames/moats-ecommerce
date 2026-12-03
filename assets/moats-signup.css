@@ -1,0 +1,129 @@
+/* Paper "Email sign up" tokens; theme settings supply brand colours and font families. */
+.moats-signup {
+  --moats-signup-accent: var(--color-primary-button-background);
+  --moats-signup-on-accent: var(--color-primary-button-text);
+  --moats-signup-muted: rgb(var(--color-foreground-rgb) / 72%);
+  --moats-signup-subtle: rgb(var(--color-foreground-rgb) / 60%);
+  --moats-signup-border: rgb(var(--color-foreground-rgb) / 14%);
+  --moats-signup-border-strong: rgb(var(--color-foreground-rgb) / 28%);
+  --moats-signup-gutter: 72px;
+  --moats-signup-surface: #181818;
+
+  display: block;
+  padding: 96px var(--moats-signup-gutter);
+  background: var(--moats-signup-surface);
+  color: var(--color-foreground);
+  font-family: var(--font-body--family);
+  font-synthesis: none;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.moats-signup__inner { display: flex; align-items: flex-end; gap: 64px; max-width: 1296px; margin-inline: auto; }
+.moats-signup__intro { display: flex; flex: 1; flex-direction: column; gap: 20px; min-width: 0; }
+.moats-signup__label { margin: 0; color: var(--moats-signup-subtle); font-size: 14px; font-weight: 500; line-height: 18px; }
+.moats-signup__heading {
+  margin: 0;
+  color: var(--color-foreground);
+  font-family: inherit;
+  font-size: 72px;
+  font-weight: 300;
+  line-height: 76px;
+  letter-spacing: -0.035em;
+  text-transform: none;
+}
+
+.moats-signup__panel { display: flex; flex: 0 0 520px; flex-direction: column; gap: 16px; min-width: 0; }
+.moats-signup__description { color: var(--moats-signup-muted); font-size: 16px; line-height: 26px; }
+.moats-signup__small-print { color: var(--moats-signup-subtle); font-size: 13px; line-height: 20px; }
+.moats-signup :is(.moats-signup__description, .moats-signup__small-print) > * { margin: 0; }
+.moats-signup__small-print a { color: inherit; text-decoration: underline; text-decoration-color: var(--moats-signup-border-strong); text-underline-offset: 3px; }
+.moats-signup__small-print a:hover { color: var(--color-foreground); text-decoration-color: var(--moats-signup-accent); }
+
+/* Built-in form */
+.moats-signup__form { margin: 0; }
+.moats-signup__fields { display: flex; gap: 12px; }
+.moats-signup .moats-signup__input,
+.moats-signup__klaviyo input:is([type="email"], [type="text"], [type="tel"]) {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--moats-signup-border-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-foreground);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 18px;
+  box-shadow: none;
+}
+.moats-signup__input::placeholder { color: var(--moats-signup-subtle); opacity: 1; }
+.moats-signup__input:focus-visible { border-color: var(--moats-signup-accent); outline: none; }
+.moats-signup__input[aria-invalid="true"] { border-color: var(--color-error, #e5484d); }
+
+.moats-signup__button {
+  flex-shrink: 0;
+  height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 0;
+  background: var(--moats-signup-accent);
+  color: var(--moats-signup-on-accent);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.moats-signup__button:hover { background: var(--color-primary-button-hover-background); color: var(--color-primary-button-hover-text); }
+.moats-signup__button:focus-visible { outline: 2px solid var(--color-foreground); outline-offset: 3px; }
+
+.moats-signup__status { margin: 12px 0 0; color: var(--moats-signup-accent); font-size: 14px; line-height: 20px; }
+.moats-signup__status--error { color: var(--color-error, #ff6b6b); }
+
+/* Klaviyo embed: Klaviyo writes inline styles, so these overrides need !important.
+   Set the form's background to transparent and padding to 0 in Klaviyo's editor too. */
+.moats-signup__klaviyo { min-height: 52px; }
+.moats-signup__klaviyo :is(form, [class*="klaviyo-form"]) { padding: 0 !important; background: transparent !important; font-family: inherit !important; }
+.moats-signup__klaviyo input:is([type="email"], [type="text"], [type="tel"]) {
+  height: 52px !important;
+  padding: 0 16px !important;
+  border: 1px solid var(--moats-signup-border-strong) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--color-foreground) !important;
+  font-family: inherit !important;
+  font-size: 15px !important;
+}
+.moats-signup__klaviyo button {
+  height: 52px !important;
+  padding: 0 28px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--moats-signup-accent) !important;
+  color: var(--moats-signup-on-accent) !important;
+  font-family: inherit !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+}
+
+@media (min-width: 750px) and (max-width: 1199px) {
+  .moats-signup { --moats-signup-gutter: 40px; padding-block: 72px; }
+  .moats-signup__inner { flex-direction: column; align-items: stretch; gap: 32px; }
+  .moats-signup__heading { font-size: 52px; line-height: 58px; }
+  .moats-signup__panel { flex-basis: auto; max-width: 600px; }
+}
+
+@media (max-width: 749px) {
+  .moats-signup { --moats-signup-gutter: 20px; padding: 56px var(--moats-signup-gutter) 64px; }
+  .moats-signup__inner { flex-direction: column; align-items: stretch; gap: 20px; }
+  .moats-signup__heading { font-size: 36px; line-height: 40px; letter-spacing: 0; }
+  .moats-signup__panel { flex-basis: auto; gap: 20px; }
+  .moats-signup__description { font-size: 15px; line-height: 24px; }
+  .moats-signup__fields { flex-direction: column; gap: 8px; }
+  .moats-signup__input { flex: none; font-size: 16px; }
+}
