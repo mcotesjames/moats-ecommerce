@@ -2,7 +2,8 @@
   Outputs a srcset string for an image at the card widths, for images swapped in by JavaScript.
   @param {image} image
 {%- enddoc -%}
-{%- assign widths = '180,360,540,720,1000' | split: ',' -%}
+{%- comment -%} Keep in step with image_widths in moats-product-card.liquid. {%- endcomment -%}
+{%- assign widths = '360,540,720,900,1080,1440,1800' | split: ',' -%}
 {%- for w in widths -%}
   {%- assign image_width = w | plus: 0 -%}
   {{- image | image_url: width: image_width }} {{ w }}w{% unless forloop.last %}, {% endunless -%}

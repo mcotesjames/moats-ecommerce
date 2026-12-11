@@ -24,14 +24,21 @@
       {% if mobile_image != blank %}
         <source
           media="(max-width: 749px)"
-          srcset="{{ mobile_image | image_url: width: 390 }} 390w, {{ mobile_image | image_url: width: 780 }} 780w, {{ mobile_image | image_url: width: 1170 }} 1170w"
+          srcset="{{ mobile_image | image_url: width: 390 }} 390w, {{ mobile_image | image_url: width: 780 }} 780w, {{ mobile_image | image_url: width: 1170 }} 1170w, {{ mobile_image | image_url: width: 1290 }} 1290w, {{ mobile_image | image_url: width: 1560 }} 1560w"
           sizes="100vw"
           width="{{ mobile_image.width }}"
           height="{{ mobile_image.height }}"
         >
       {% endif %}
       {% if hero_image != blank %}
-        {{ hero_image | image_url: width: 2880 | image_tag: widths: '390, 780, 1024, 1440, 1920, 2880', sizes: '100vw', loading: 'eager', fetchpriority: priority, class: 'moats-hero__image', alt: section.settings.image_alt }}
+        {%- liquid
+          # Without a mobile image, phones crop the landscape image to fill a tall hero, so it shows wider than the screen.
+          assign hero_sizes = '100vw'
+          if mobile_image == blank
+            assign hero_sizes = '(max-width: 749px) 200vw, 100vw'
+          endif
+        -%}
+        {{ hero_image | image_url: width: 3840 | image_tag: widths: '390, 780, 1024, 1440, 1920, 2560, 2880, 3840', sizes: hero_sizes, loading: 'eager', fetchpriority: priority, class: 'moats-hero__image', alt: section.settings.image_alt }}
       {% else %}
         <img
           class="moats-hero__image"

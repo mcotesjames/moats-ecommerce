@@ -82,16 +82,19 @@
   else
     assign card_image = product.featured_image
   endif
-  assign image_sizes = '(min-width: 1440px) 312px, (min-width: 750px) calc((100vw - 192px) / 4), calc((100vw - 52px) / 2)'
+  # Sized for the widest grid (3 columns, ~420px at 1440px) and scaled ×1.3 because square photos are cropped
+  # to fill the portrait 312:400 frame, so they render wider than the card.
+  assign image_sizes = '(min-width: 1440px) 546px, (min-width: 750px) calc((100vw - 144px) / 2.3), calc((100vw - 52px) / 1.5)'
+  assign image_widths = '360, 540, 720, 900, 1080, 1440, 1800'
 -%}
 {% capture children %}
 <div class="moats-card" style="--moats-card-cutout-bg: {{ settings.moats_card_image_background | default: '#181818' }};">
   <div class="moats-card__media">
     <a class="moats-card__image-link{% if is_cutout %} moats-card__image-link--cutout{% endif %}" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
     {% if card_image %}
-      {{ card_image | image_url: width: 1000 | image_tag: widths: '180, 360, 540, 720, 1000', sizes: image_sizes, loading: 'lazy', class: 'moats-card__image', alt: product.title }}
+      {{ card_image | image_url: width: 1800 | image_tag: widths: image_widths, sizes: image_sizes, loading: 'lazy', class: 'moats-card__image', alt: product.title }}
       {% if card_hover %}
-        {{ card_hover | image_url: width: 1000 | image_tag: widths: '180, 360, 540, 720, 1000', sizes: image_sizes, loading: 'lazy', class: 'moats-card__image moats-card__image--hover', alt: '' }}
+        {{ card_hover | image_url: width: 1800 | image_tag: widths: image_widths, sizes: image_sizes, loading: 'lazy', class: 'moats-card__image moats-card__image--hover', alt: '' }}
       {% endif %}
     {% else %}
       {{ 'product-1' | placeholder_svg_tag: 'moats-card__image' }}
@@ -160,7 +163,20 @@
     <div class="moats-card__price" data-featured-price>{% render 'price', product_resource: product %}</div>
     {% if subtitle != blank %}<p class="moats-card__subtitle">{{ subtitle | escape }}</p>{% endif %}
   </div>
-  {%- comment -%} Products with options have no button; the card links to the product page with the chosen colour. {%- endcomment -%}
+  {%- comment -%}
+    One-size products add straight to the cart. Products with options get a "Choose options" link to the product
+    page instead; the swatch script keeps its ?variant= in step with the chosen colour, like the card's other links.
+  {%- endcomment -%}
+  {% unless quick_add %}
+    {% if product.available %}
+      <a class="moats-card__add" href="{{ product.url }}" aria-label="Choose options: {{ product.title | escape }}">
+        <span>Choose options</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+    {% else %}
+      <button class="moats-card__add" type="button" disabled>{{ 'products.product.sold_out' | t }}</button>
+    {% endif %}
+  {% endunless %}
   {% if quick_add %}
     <moats-card-quick-add data-moats-quick-add data-add-label="{{ 'actions.add_to_cart' | t }}" data-added-label="{{ 'actions.added' | t }}" data-loading-label="Adding…" data-error-label="Could not add this item. Please try again.">
       <product-form-component id="{{ form_id }}-component" data-section-id="{{ section_id }}" data-product-id="{{ product.id }}" data-quantity-default="1">

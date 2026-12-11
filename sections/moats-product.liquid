@@ -92,19 +92,54 @@
         {% unless product.has_only_default_variant %}
           {% for option in product.options_with_values %}
             {%- liquid
-              assign is_swatch = false
-              for value in option.values
-                if value.swatch.color or value.swatch.image
-                  assign is_swatch = true
-                  break
-                endif
-              endfor
               assign option_name = option.name | downcase
+
+              # Swatches only for colour options: category metafields can attach swatch data to
+              # other options (e.g. phone models), which would otherwise render as unlabelled dots.
+              assign is_swatch = false
+              if option_name contains 'colour' or option_name contains 'color'
+                for value in option.values
+                  if value.swatch.color or value.swatch.image
+                    assign is_swatch = true
+                    break
+                  endif
+                endfor
+              endif
+
+              # Long lists of text values (e.g. phone models) become a dropdown.
+              assign dropdown_threshold = section.settings.dropdown_threshold | default: 8
+              assign is_dropdown = false
+              if is_swatch == false and option.values.size > dropdown_threshold
+                assign is_dropdown = true
+              endif
+
+              # Size guide only for clothing-style size buttons, not dropdown lists like phone models.
               assign is_size = false
-              if option_name contains 'size'
+              if option_name contains 'size' and is_dropdown == false
                 assign is_size = true
               endif
+
+              assign option_id = 'Option-' | append: section.id | append: '-' | append: forloop.index0
             -%}
+            {%- if is_dropdown -%}
+              <div class="moats-pdp__option moats-pdp__option--dropdown{% if forloop.first %} moats-pdp__option--first{% endif %}" data-option-index="{{ forloop.index0 }}">
+                <div class="moats-pdp__option-head">
+                  <label class="moats-pdp__option-label" for="{{ option_id }}">{{ option.name | escape }}</label>
+                </div>
+                <div class="moats-pdp__select">
+                  <select id="{{ option_id }}" data-option-select data-sold-out-suffix="{{ 'products.product.sold_out' | t | escape }}">
+                    {% for value in option.values %}
+                      <option value="{{ value | escape }}"{% if value.selected %} selected{% endif %}>
+                        {{- value | escape -}}
+                        {%- unless value.available %} – {{ 'products.product.sold_out' | t }}{% endunless -%}
+                      </option>
+                    {% endfor %}
+                  </select>
+                  <svg class="moats-pdp__select-icon" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                </div>
+              </div>
+              {%- continue -%}
+            {%- endif -%}
             <div class="moats-pdp__option{% if is_swatch %} moats-pdp__option--swatch{% endif %}{% if forloop.first %} moats-pdp__option--first{% endif %}" role="group" aria-labelledby="OptionLabel-{{ section.id }}-{{ forloop.index0 }}" data-option-index="{{ forloop.index0 }}">
               <div class="moats-pdp__option-head">
                 <p class="moats-pdp__option-label" id="OptionLabel-{{ section.id }}-{{ forloop.index0 }}">
@@ -190,6 +225,26 @@
             </div>
           {% endform %}
           <p class="moats-pdp__error" role="alert" data-add-error hidden></p>
+
+          {%- liquid
+            # Made to order: products whose vendor matches the setting (Printful prints each order on demand).
+            assign made_to_order_vendor = section.settings.made_to_order_vendor | strip | downcase
+            assign product_vendor = product.vendor | strip | downcase
+          -%}
+          {% if made_to_order_vendor != blank and product_vendor == made_to_order_vendor %}
+            <div class="moats-pdp__availability">
+              <span class="moats-pdp__availability-dot" aria-hidden="true"></span>
+              <div class="moats-pdp__availability-text">
+                <p class="moats-pdp__availability-title">{{ section.settings.made_to_order_label | default: 'Made to order' | escape }}</p>
+                <p class="moats-pdp__availability-note">
+                  {{ section.settings.made_to_order_text | escape }}
+                  {% if shop.refund_policy != blank %}
+                    <a href="{{ shop.refund_policy.url }}">{{ section.settings.returns_link_label | default: 'Returns policy' | escape }}</a>
+                  {% endif %}
+                </p>
+              </div>
+            </div>
+          {% endif %}
         </product-form-component>
 
         {% if section.settings.prize_note != blank %}
@@ -224,9 +279,16 @@
   "class": "moats-product-section",
   "enabled_on": { "templates": ["product"] },
   "settings": [
+    { "type": "header", "content": "Options" },
+    { "type": "range", "id": "dropdown_threshold", "label": "Show a dropdown above", "min": 4, "max": 20, "step": 1, "default": 8, "info": "Options with more values than this (e.g. phone models) show as a dropdown instead of buttons. Colour swatches are never affected." },
     { "type": "header", "content": "Size guide" },
     { "type": "page", "id": "size_guide_page", "label": "Size guide page", "info": "The Size guide link stays hidden until a page is chosen. It shows next to options named Size." },
     { "type": "text", "id": "size_guide_label", "label": "Size guide link label", "default": "Size guide" },
+    { "type": "header", "content": "Made to order" },
+    { "type": "text", "id": "made_to_order_vendor", "label": "Vendor", "default": "Printful", "info": "Products with this vendor show the made to order note under Add to cart. Not case-sensitive. Leave empty to hide the note." },
+    { "type": "text", "id": "made_to_order_label", "label": "Heading", "default": "Made to order" },
+    { "type": "text", "id": "made_to_order_text", "label": "Text", "default": "Usually dispatched in 2–5 business days, delivered in 1–3 weeks." },
+    { "type": "text", "id": "returns_link_label", "label": "Returns link label", "default": "Returns policy", "info": "Links to the refund policy in Settings → Policies. Hidden if no policy is set." },
     { "type": "header", "content": "Prize note" },
     { "type": "text", "id": "prize_note", "label": "Text", "default": "Every purchase is an entry into this month's prize draw.", "info": "Leave empty to hide the note." },
     { "type": "text", "id": "prize_link_label", "label": "Link label", "default": "How it works" },
