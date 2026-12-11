@@ -6,27 +6,52 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */{
+ */
+{
   "sections": {
     "main": {
       "type": "moats-collection",
       "blocks": {
+        "category_4g6zXx": {
+          "type": "category",
+          "settings": {
+            "collection": "hats",
+            "title": ""
+          }
+        },
+        "category_eEEfBt": {
+          "type": "category",
+          "settings": {
+            "collection": "bags",
+            "title": ""
+          }
+        },
+        "category_XVaHe9": {
+          "type": "category",
+          "settings": {
+            "collection": "accessories",
+            "title": ""
+          }
+        },
         "category_tees": {
           "type": "category",
           "settings": {
             "collection": "t-shirts",
-            "title": "T-shirts"
+            "title": ""
           }
         },
         "category_hoodies": {
           "type": "category",
           "settings": {
             "collection": "hoodies",
-            "title": "Hoodies"
+            "title": ""
           }
         }
       },
       "block_order": [
+        "category_4g6zXx",
+        "category_eEEfBt",
+        "category_XVaHe9",
         "category_tees",
         "category_hoodies"
       ],
