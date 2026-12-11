@@ -34,14 +34,6 @@
     "product_list_fa6P9H": {
       "type": "moats-featured-products",
       "blocks": {
-        "featured_1": {
-          "type": "product",
-          "settings": {
-            "product": "unisex-pique-polo-shirt",
-            "subtitle": "",
-            "badge": ""
-          }
-        },
         "featured_2": {
           "type": "product",
           "settings": {
@@ -65,13 +57,21 @@
             "subtitle": "",
             "badge": ""
           }
+        },
+        "featured_1": {
+          "type": "product",
+          "settings": {
+            "product": "moats-unisex-pique-polo-shirt",
+            "subtitle": "",
+            "badge": ""
+          }
         }
       },
       "block_order": [
-        "featured_1",
         "featured_2",
         "featured_3",
-        "featured_4"
+        "featured_4",
+        "featured_1"
       ],
       "name": "Featured products",
       "settings": {
@@ -88,28 +88,35 @@
           "type": "category",
           "settings": {
             "collection": "t-shirts",
-            "title": "T-shirts"
+            "title": ""
           }
         },
         "category_mugs": {
           "type": "category",
           "settings": {
             "collection": "hoodies",
-            "title": "Hoodies"
+            "title": ""
           }
         },
         "category_hats": {
           "type": "category",
           "settings": {
             "collection": "hats",
-            "title": "Hats"
+            "title": ""
           }
         },
         "category_pens": {
           "type": "category",
           "settings": {
             "collection": "bags",
-            "title": "Bags"
+            "title": ""
+          }
+        },
+        "category_CrXHUt": {
+          "type": "category",
+          "settings": {
+            "collection": "accessories",
+            "title": ""
           }
         }
       },
@@ -117,7 +124,8 @@
         "category_tees",
         "category_mugs",
         "category_hats",
-        "category_pens"
+        "category_pens",
+        "category_CrXHUt"
       ],
       "name": "Shop by category",
       "settings": {
@@ -167,11 +175,12 @@
       "type": "moats-prize",
       "name": "This month's prize",
       "settings": {
-        "image_alt": "Black MOATS hoodie, folded",
+        "image": "shopify://shop_images/foam-trucker-hat-black-white-black-one-size-product-details-2-6b1bd9d150a5e.jpg",
+        "image_alt": "Black and white MOATS trucker hat",
         "focal_x": 50,
         "focal_y": 50,
-        "label": "This month's prize",
-        "heading": "Win a signed hoodie and a <em>studio visit</em>",
+        "label": "This weeks prize",
+        "heading": "Win a <em>MOATS Trucker Hat</em>",
         "description": "<p>Two ways in. Every donation made between the last show and this one is an entry, and so is every purchase from the store.</p>",
         "primary_label": "Shop to enter",
         "collection": "",
@@ -186,7 +195,7 @@
         "winner_nov": {
           "type": "winner",
           "settings": {
-            "date": "November 2026",
+            "date": "December 2026",
             "name": "Winner name, Glasgow",
             "prize": "Signed hoodie and studio visit"
           }
@@ -213,6 +222,7 @@
         "winner_oct",
         "winner_sep"
       ],
+      "disabled": true,
       "name": "Recent winners",
       "settings": {
         "heading": "Recent winners",
