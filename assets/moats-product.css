@@ -115,6 +115,26 @@
 
 /* Native Shopify swatches */
 /* Square cells that share the row evenly (never smaller than the 48px design size), wrapping as needed. */
+/* Dropdown: long text lists such as phone models */
+.moats-pdp__select { position: relative; }
+.moats-pdp__select select {
+  width: 100%;
+  height: 48px;
+  padding: 0 44px 0 16px;
+  border: 1px solid var(--moats-pdp-border-strong);
+  border-radius: 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font: 500 14px/18px var(--font-body--family);
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+}
+.moats-pdp__select select:hover,
+.moats-pdp__select select:focus-visible { border-color: var(--color-foreground); }
+.moats-pdp__select select option { background: var(--color-background); color: var(--color-foreground); }
+.moats-pdp__select-icon { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); pointer-events: none; }
+
 .moats-pdp__option--swatch .moats-pdp__values { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; }
 .moats-pdp__option--swatch .moats-pdp__value { width: auto; height: auto; aspect-ratio: 1; padding: 6px; }
 .moats-pdp__value--swatch[aria-pressed='true'] { background: transparent; }
@@ -157,6 +177,16 @@
 .moats-pdp__error { margin-top: 12px !important; color: var(--color-error, #ff6b6b); font-size: 14px; line-height: 20px; }
 .moats-pdp__noscript { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; font-size: 14px; }
 .moats-pdp__noscript select { min-height: 48px; background: var(--color-background); color: inherit; }
+
+/* Made to order (Paper "Availability line"): ring marker, label and dispatch note, 16px under the buy row. */
+.moats-pdp__availability { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; }
+.moats-pdp__availability-dot { display: flex; flex-shrink: 0; align-items: center; height: 20px; }
+.moats-pdp__availability-dot::before { content: ''; width: 8px; height: 8px; border: 1px solid var(--color-foreground); border-radius: 999px; box-sizing: border-box; }
+.moats-pdp__availability-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.moats-pdp__availability-title { margin: 0; font-size: 14px; font-weight: 500; line-height: 20px; }
+.moats-pdp__availability-note { margin: 0; color: var(--moats-pdp-muted); font-size: 14px; font-weight: 400; line-height: 20px; }
+.moats-pdp__availability-note a { color: var(--color-foreground); text-decoration: underline 1px; text-underline-position: from-font; }
+.moats-pdp__availability-note a:hover { color: var(--moats-pdp-accent); }
 
 /* Prize note */
 .moats-pdp__prize { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 20px; background: var(--moats-pdp-surface); }

@@ -16,13 +16,15 @@
 }
 .moats-categories [hidden] { display: none !important; }
 .moats-categories__inner { display: flex; align-items: stretch; gap: 64px; max-width: 1296px; margin-inline: auto; }
-.moats-categories__intro { display: flex; flex: 0 0 440px; flex-direction: column; gap: 16px; min-width: 0; padding: 40px; background: var(--moats-category-surface); }
+.moats-categories__intro { display: flex; flex: 0 0 440px; flex-direction: column; gap: 16px; min-width: 0; }
 .moats-categories h2 { margin: 0; font-family: inherit; font-size: 40px; font-weight: 400; line-height: 48px; letter-spacing: -0.02em; text-transform: none; }
 .moats-categories__description { padding-bottom: 16px; color: var(--moats-category-muted); font-size: 16px; font-weight: 400; line-height: 26px; }
 .moats-categories__description > :first-child { margin-top: 0; }
 .moats-categories__description > :last-child { margin-bottom: 0; }
-.moats-categories__preview { position: relative; flex: 1; min-height: 360px; overflow: hidden; }
+/* Preview: lifestyle images fill the panel (cover); white shows behind cut-outs or while loading. */
+.moats-categories__preview { position: relative; flex: 1; min-height: 360px; overflow: hidden; background: #fff; }
 .moats-categories__preview-item { position: absolute; inset: 0; background: transparent; }
+.moats-categories__thumbnail:has(img) { background: #fff; }
 .moats-categories__image { display: block; width: 100%; height: 100%; object-fit: cover; }
 .moats-categories__navigation { flex: 1; min-width: 0; }
 .moats-categories__list { margin: 0; padding: 0; border-top: 1px solid var(--moats-category-border); list-style: none; }
@@ -40,7 +42,7 @@
 @media (min-width: 750px) and (max-width: 1199px) {
   .moats-categories { --moats-category-gutter: 40px; }
   .moats-categories__inner { gap: 32px; }
-  .moats-categories__intro { flex-basis: 38%; padding: 24px; }
+  .moats-categories__intro { flex-basis: 38%; }
   .moats-categories h2 { font-size: 32px; line-height: 40px; }
   .moats-categories__link { grid-template-columns: 24px minmax(0, 1fr) 80px 20px; gap: 12px; }
   .moats-categories__name { font-size: 36px; line-height: 44px; }
@@ -49,7 +51,7 @@
 @media (max-width: 749px) {
   .moats-categories { --moats-category-gutter: 20px; padding-bottom: 72px; }
   .moats-categories__inner { flex-direction: column; gap: 20px; }
-  .moats-categories__intro { flex-basis: auto; gap: 8px; padding: 24px; border-top: 1px solid var(--moats-category-border); }
+  .moats-categories__intro { flex-basis: auto; gap: 8px; padding: 24px 0 0; border-top: 1px solid var(--moats-category-border); }
   .moats-categories h2 { font-size: 28px; line-height: 34px; }
   .moats-categories__description { padding: 0; font-size: 15px; line-height: 24px; }
   .moats-categories__preview { display: none; }

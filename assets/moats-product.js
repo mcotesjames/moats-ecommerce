@@ -28,6 +28,7 @@ class MoatsProduct extends HTMLElement {
 
     this.addEventListener('click', this.#onClick, { signal });
     this.addEventListener('change', this.#onQuantityChange, { signal });
+    this.addEventListener('change', this.#onSelectChange, { signal });
     this.addEventListener(StandardEvents.cartLinesUpdate, this.#onCartUpdate, { signal });
     this.addEventListener(StandardEvents.cartError, this.#onCartError, { signal });
 
@@ -73,6 +74,13 @@ class MoatsProduct extends HTMLElement {
     }
   };
 
+  #onSelectChange = (event) => {
+    const select = event.target;
+    if (!(select instanceof HTMLSelectElement) || !select.matches('[data-option-select]')) return;
+    const index = Number(select.closest('[data-option-index]').dataset.optionIndex);
+    this.#selectOption(index, select.value);
+  };
+
   #selectOption(index, value) {
     this.#selection[index] = value;
 
@@ -90,17 +98,30 @@ class MoatsProduct extends HTMLElement {
   #render() {
     const variant = this.#currentVariant;
 
-    // Option buttons: pressed state, selected label, and availability given the other choices.
+    // Options: selected state, selected label, and availability given the other choices.
+    const isAvailable = (index, value) =>
+      this.#variants.some(
+        (item) => item.available && item.options[index] === value && item.options.every((choice, at) => at === index || choice === this.#selection[at])
+      );
+
     for (const group of this.querySelectorAll('[data-option-index]')) {
       const index = Number(group.dataset.optionIndex);
-      group.querySelector('[data-option-selected]').textContent = this.#selection[index] ?? '';
+      const selectedLabel = group.querySelector('[data-option-selected]');
+      if (selectedLabel) selectedLabel.textContent = this.#selection[index] ?? '';
+
       for (const button of group.querySelectorAll('[data-option-value]')) {
         const value = button.dataset.optionValue;
         button.setAttribute('aria-pressed', String(this.#selection[index] === value));
-        const available = this.#variants.some(
-          (item) => item.available && item.options[index] === value && item.options.every((choice, at) => at === index || choice === this.#selection[at])
-        );
-        button.toggleAttribute('data-unavailable', !available);
+        button.toggleAttribute('data-unavailable', !isAvailable(index, value));
+      }
+
+      const select = group.querySelector('[data-option-select]');
+      if (select) {
+        // Sold-out values stay selectable (like the buttons) so shoppers can see the state.
+        for (const option of select.options) {
+          option.textContent = isAvailable(index, option.value) ? option.value : `${option.value} – ${select.dataset.soldOutSuffix}`;
+        }
+        select.value = this.#selection[index] ?? '';
       }
     }
 

@@ -4,8 +4,10 @@
   --moats-card-accent: var(--color-primary-button-background);
   --moats-card-on-accent: var(--color-primary-button-text);
   --moats-card-subtle: rgb(var(--color-foreground-rgb) / 60%);
-  --moats-card-border: rgb(var(--color-foreground-rgb) / 28%);
-  --moats-card-gap: 16px;
+  --moats-card-gap: 12px;
+  /* Same grey surface as the footer, cart and category panels. */
+  --moats-card-surface: #181818;
+  --moats-card-inset: 16px;
   display: block;
   min-width: 0;
   height: 100%;
@@ -14,8 +16,11 @@
 }
 /* The card has its own image and title links, so Horizon's full-card overlay link isn't used. */
 .product-card:has(.moats-card) > .product-card__link { display: none; }
-.product-card__content:has(> .moats-card) { display: flex; flex-direction: column; align-items: stretch; gap: var(--moats-card-gap); height: 100%; padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+.product-card__content:has(> .moats-card) { display: flex; flex-direction: column; align-items: stretch; gap: var(--moats-card-gap); box-sizing: border-box; height: 100%; padding: 0; overflow: visible; border: 0; border-radius: 0; background: var(--moats-card-surface); }
 .moats-card { display: contents; }
+/* The image runs edge to edge; text and button sit inset on the grey tile, with the button on the bottom edge. */
+.moats-card > :is(.moats-card__details, moats-card-quick-add, .moats-card__add) { margin-inline: var(--moats-card-inset); }
+.moats-card > :is(moats-card-quick-add, .moats-card__add) { box-sizing: border-box; width: auto; margin-top: auto; margin-bottom: var(--moats-card-inset); }
 .moats-card [hidden] { display: none !important; }
 
 /* Image */
@@ -78,21 +83,27 @@
 
 /* Add to cart (single-version products only) */
 .moats-card moats-card-quick-add, .moats-card product-form-component, .moats-card form { display: block; }
-.moats-card__add { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; padding: 10px 8px; border: 1px solid var(--moats-card-border); border-radius: 0; background: transparent; color: inherit; font-family: inherit; font-size: 15px; font-weight: 500; line-height: 18px; text-align: center; text-decoration: none; cursor: pointer; }
+/* Card buttons match the PDP's Add to cart: solid primary (yellow) fill. */
+.moats-card__add { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; padding: 10px 8px; border: 0; border-radius: 0; background: var(--moats-card-accent); color: var(--moats-card-on-accent); font-family: inherit; font-size: 15px; font-weight: 500; line-height: 18px; text-align: center; text-decoration: none; cursor: pointer; transition: background-color 160ms ease; }
 .moats-card__add svg { flex-shrink: 0; }
-.moats-card__add:not(:disabled):hover { border-color: var(--moats-card-accent); }
-.moats-card__add:disabled { color: var(--moats-card-subtle); cursor: not-allowed; }
+.moats-card__add:not(:disabled):hover { background: var(--color-primary-button-hover-background); }
+a.moats-card__add { position: relative; z-index: 1; }
+/* Page-level link resets (e.g. .moats-collection a { color: inherit }) would turn the label white. */
+.moats-card a.moats-card__add, .moats-card a.moats-card__add:hover { color: var(--moats-card-on-accent); text-decoration: none; }
+a.moats-card__add svg { transition: transform 0.2s ease; }
+a.moats-card__add:hover svg { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .moats-card__add, a.moats-card__add svg { transition: none; } }
+.moats-card__add:disabled { background: rgb(var(--color-foreground-rgb) / 14%); color: rgb(var(--color-foreground-rgb) / 72%); cursor: not-allowed; }
 .moats-card__add[aria-busy='true'] { cursor: wait; }
-.moats-card [data-added] .moats-card__add { border-color: var(--moats-card-accent); background: var(--moats-card-accent); color: var(--moats-card-on-accent); }
 .moats-card [data-added] .moats-card__add svg { display: none; }
-.moats-card [data-added] .moats-card__add::before { content: ''; width: 7px; height: 12px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.moats-card [data-added] .moats-card__add::before { content: ''; width: 7px; height: 12px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .moats-card__error { margin: 8px 0 0; font-size: 13px; line-height: 20px; }
 
 .moats-card :is(a, button):focus-visible { outline: 2px solid var(--moats-card-accent); outline-offset: 3px; }
 .moats-card .moats-card__swatch:focus-visible { outline-offset: 0; }
 
 @media (max-width: 749px) {
-  .product-card:has(.moats-card) { --moats-card-gap: 12px; }
+  .product-card:has(.moats-card) { --moats-card-gap: 8px; --moats-card-inset: 12px; }
   .moats-card__swatches { inset-inline-end: 6px; bottom: 6px; max-width: calc(100% - 12px); padding: 3px; gap: 0; }
   .moats-card__swatch { width: 22px; height: 22px; padding: 3px; }
   .moats-card__swatch-more { padding-inline: 3px 4px; font-size: 11px; line-height: 22px; }

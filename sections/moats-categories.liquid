@@ -23,7 +23,11 @@
             {% if category != blank and category.all_products_count > 0 %}
               <div class="moats-categories__preview-item" data-category-image="{{ block.id }}"{% if image_index > 0 %} hidden{% endif %}>
                 {% if category.image != blank %}
-                  {{ category.image | image_url: width: 1080 | image_tag: widths: '360, 540, 720, 1080', sizes: '(min-width: 1100px) 360px, 35vw', loading: 'lazy', alt: '', class: 'moats-categories__image' }}
+                  {%- comment -%}
+                    The panel is 440px wide (38% on tablet) and fills with object-fit: cover, so landscape lifestyle
+                    photos render wider than the panel; sizes is doubled to cover that crop.
+                  {%- endcomment -%}
+                  {{ category.image | image_url: width: 2200 | image_tag: widths: '440, 660, 880, 1100, 1320, 1760, 2200', sizes: '(min-width: 1200px) 880px, 76vw', loading: 'lazy', alt: '', class: 'moats-categories__image' }}
                 {% endif %}
               </div>
               {% assign image_index = image_index | plus: 1 %}
@@ -43,7 +47,7 @@
                   <span class="moats-categories__number" aria-hidden="true">{% if row_index < 10 %}0{% endif %}{{ row_index }}</span>
                   <span class="moats-categories__thumbnail" aria-hidden="true">
                     {% if category.image != blank %}
-                      {{ category.image | image_url: width: 192 | image_tag: widths: '64, 128, 192', sizes: '64px', loading: 'lazy', alt: '', class: 'moats-categories__image' }}
+                      {{ category.image | image_url: width: 384 | image_tag: widths: '96, 128, 192, 288, 384', sizes: '128px', loading: 'lazy', alt: '', class: 'moats-categories__image' }}
                     {% endif %}
                   </span>
                   <span class="moats-categories__name">{{ block.settings.title | default: category.title | escape }}</span>
