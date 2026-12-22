@@ -18,10 +18,13 @@
           "type": "_announcement",
           "settings": {
             "text": "Welcome to our store",
+            "link": "",
             "font": "var(--font-subheading--family)",
             "font_size": "0.75rem",
+            "weight": "",
             "letter_spacing": "normal",
-            "case": "none"
+            "case": "none",
+            "text_color": ""
           },
           "blocks": {}
         }
@@ -44,13 +47,18 @@
     "header_section": {
       "type": "moats-header",
       "settings": {
+        "main_menu": "main-menu",
         "sticky": true,
-        "announcement": "The store is open.",
+        "bar_background": "#fdbf2d",
+        "invert_logo": false,
+        "announcement": "Welcome to the new MOATS store.",
         "announcement_mobile": "",
         "announcement_label": "Store announcement",
+        "utility_menu": "",
         "help_label": "Help",
         "back_label": "Menu",
         "all_products_label": "All products",
+        "view_all_label": "View all",
         "shop_all_label": "Shop all"
       }
     }
