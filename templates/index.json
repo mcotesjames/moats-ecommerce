@@ -173,6 +173,7 @@
     },
     "moats_prize": {
       "type": "moats-prize",
+      "disabled": true,
       "name": "This month's prize",
       "settings": {
         "image": "shopify://shop_images/foam-trucker-hat-black-white-black-one-size-product-details-2-6b1bd9d150a5e.jpg",
