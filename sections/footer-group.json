@@ -43,10 +43,10 @@
       ],
       "name": "MOATS footer",
       "settings": {
-        "ticker_label": "Next show",
-        "ticker_date": "Saturday 14 December",
+        "ticker_label": "Watch the show",
+        "ticker_date": "Every Wednesday and Sunday",
         "ticker_time": "7pm",
-        "ticker_title": "The big interview",
+        "ticker_title": "",
         "ticker_speed": 40,
         "description": "Official merch from The Mother of All Talkshows.",
         "copyright": "The Mother of All Talkshows",
